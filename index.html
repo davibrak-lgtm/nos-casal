@@ -1,0 +1,1295 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nós · caderno do casal</title>
+<meta name="claude:search" content="Aplicativo de organização para um casal com visual de caderno de viagem: papel kraft, polaroids com fita e adesivos. Reúne painel com tanque de combustível e velocímetro animados, agenda da semana, banco de passeios com roleta e cálculo de gasolina, metas, datas importantes com contagem regressiva e um álbum em mapa desenhado com um carrinho andando pelo caminho. Parecido com um planner digital e um diário de viagem.">
+<meta name="theme-color" content="#cdb089">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,650;0,9..144,800;1,9..144,500;1,9..144,650&family=Nunito:wght@400;600;700;800&family=Caveat:wght@600&display=swap" rel="stylesheet">
+<style>
+:root{--kraft:#cdb089;--kraft2:#b8986d;--paper:#fffdf6;--paper2:#f7f1e3;--ink:#2b2a33;--ink2:#5b5666;--ink3:#8a8494;--line:#e7dcc8;--pen:#2f55c8;--marker:#d9472f;--mint:#9bd3c4;--pink:#f4a6b8;--mustard:#f2c14e;--lav:#b9cbf3;--leaf:#a9cf86;--peach:#ffbf96;--ok:#3f7d4e;--ease:cubic-bezier(.23,1,.32,1);--safe-b:env(safe-area-inset-bottom,0px);--safe-t:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box;margin:0;padding:0;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{font:16px/1.5 Nunito,system-ui,sans-serif;color:var(--ink);background:var(--kraft);background-image:radial-gradient(rgba(90,60,30,.16) 1px,transparent 1.4px);background-size:14px 14px;min-height:100vh;-webkit-font-smoothing:antialiased;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+img{display:block;max-width:100%}
+.ser{font-family:Fraunces,Georgia,serif}
+.hand{font-family:Caveat,cursive;font-weight:600}
+.num{font-variant-numeric:tabular-nums}
+.muted{color:var(--ink2)}
+.hidden{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{max-width:1240px;margin:0 auto;padding:calc(16px + var(--safe-t)) 20px 0;display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap}
+.logo{display:flex;align-items:baseline;gap:10px;margin-right:auto;padding-bottom:10px}
+.logo h1{font-family:Fraunces,serif;font-style:italic;font-weight:650;font-size:44px;line-height:.9;letter-spacing:-.02em}
+.logo span{font-size:14px;color:#5a4128;font-weight:700}
+.tabs{display:flex;gap:4px}
+.tab{padding:10px 16px 12px;min-height:46px;border-radius:12px 12px 0 0;font-weight:800;font-size:15px;color:var(--ink);background:var(--c,#e9dcc4);transform:translateY(5px);transition:transform .16s var(--ease)}
+.tab.on{background:var(--paper);transform:none}
+.tab:active{transform:translateY(5px) scale(.97)}
+.who{display:flex;align-items:center;gap:8px;padding-bottom:10px}
+.bell{position:relative;width:44px;height:44px;border-radius:50%;background:var(--paper);display:grid;place-items:center;box-shadow:0 2px 0 rgba(60,35,10,.25)}
+.bell svg{width:20px;height:20px}
+.bell b{position:absolute;top:-2px;right:-2px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:var(--marker);color:#fff;font-size:12px;display:grid;place-items:center}
+.me{display:flex;background:var(--paper);border-radius:999px;padding:3px;box-shadow:0 2px 0 rgba(60,35,10,.25)}
+.me button{height:38px;padding:0 12px;border-radius:999px;font-weight:800;font-size:14px;color:var(--ink2)}
+.me button.on{background:var(--ink);color:var(--paper)}
+.shell{max-width:1240px;margin:0 auto;padding:0 20px calc(110px + var(--safe-b))}
+.sheet{background:var(--paper);border-radius:0 8px 8px 8px;box-shadow:0 18px 40px rgba(60,35,10,.3);padding:24px;position:relative}
+.bnav{display:none}
+@media (max-width:860px){
+  .tabs{display:none}
+  .top{padding-bottom:12px}
+  .logo h1{font-size:36px}
+  .sheet{border-radius:10px;padding:16px}
+  .bnav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--paper);border-top:1px solid var(--line);padding:6px 4px calc(6px + var(--safe-b));justify-content:space-around}
+  .bnav button{display:flex;flex-direction:column;align-items:center;gap:1px;font-size:11px;font-weight:800;color:var(--ink3);padding:4px 6px;min-width:52px}
+  .bnav button svg{width:22px;height:22px}
+  .bnav button.on{color:var(--ink)}
+  .bnav button.on svg{color:var(--marker)}
+}
+</style>
+<header class="top">
+  <div class="logo"><h1>nós</h1><span id="daysTop">desde 22 nov 2024</span></div>
+  <nav class="tabs" id="tabs" aria-label="Áreas"></nav>
+  <div class="who">
+    <button class="bell" id="bellBtn" aria-label="Avisos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><b id="bellN" class="hidden">0</b></button>
+    <div class="me" id="meSel" role="group" aria-label="Quem está usando"></div>
+  </div>
+</header>
+<main class="shell"><div class="sheet" id="view"></div></main>
+<nav class="bnav" id="bnav" aria-label="Áreas"></nav>
+
+<style>
+/* ---------- peças comuns ---------- */
+h2.t{font-family:Fraunces,serif;font-weight:650;font-size:34px;letter-spacing:-.02em;line-height:1.05}
+h3.t{font-family:Fraunces,serif;font-weight:650;font-size:21px;letter-spacing:-.01em;line-height:1.15}
+.kick{font-size:13px;font-weight:800;color:var(--ink2)}
+.head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.grid{display:grid;gap:16px}
+@media (min-width:760px){.g2{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (min-width:1080px){.g4{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.card{background:#fff;border-radius:14px;padding:16px;box-shadow:0 1px 0 var(--line),0 6px 14px rgba(60,35,10,.08);position:relative}
+.card .ch{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.card .ch .kick{display:flex;align-items:center;gap:8px}
+.tape{position:absolute;top:-11px;left:50%;width:88px;height:22px;margin-left:-44px;background:rgba(155,211,196,.85);transform:rotate(-3deg)}
+.tape.p{background:rgba(244,166,184,.85)}.tape.y{background:rgba(242,193,78,.85)}.tape.l{background:rgba(185,203,243,.9)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;border-radius:999px;font-weight:800;font-size:14px;transition:transform .16s var(--ease);white-space:nowrap}
+.btn:active{transform:scale(.97)}
+.btn.ink{background:var(--ink);color:var(--paper)}
+.btn.red{background:var(--marker);color:#fff}
+.btn.line{border:2px solid var(--ink);color:var(--ink)}
+.btn.soft{background:var(--paper2);color:var(--ink)}
+.btn.sm{min-height:36px;padding:0 12px;font-size:13px}
+.btn svg{width:18px;height:18px}
+@media (hover:hover) and (pointer:fine){.btn.ink:hover{background:#000}.btn.soft:hover{background:#efe6d2}.lift:hover{transform:translateY(-3px) rotate(var(--r,0deg))}}
+.lift{transition:transform .2s var(--ease)}
+.tag{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border-radius:999px;font-size:12px;font-weight:800;background:var(--c,#eee);color:var(--ink)}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--c,#999);flex:none}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{height:38px;padding:0 14px;border-radius:999px;font-weight:800;font-size:13px;background:var(--paper2);border:2px solid transparent}
+.chip.on{background:var(--c,var(--ink));border-color:var(--ink)}
+.bar{height:12px;border-radius:8px;background:var(--paper2);overflow:hidden}
+.bar i{display:block;height:100%;width:0;border-radius:8px;background:var(--c,var(--pen));transition:width 1.2s var(--ease)}
+.row{display:flex;align-items:center;gap:12px;padding:10px 4px;border-bottom:1px dashed var(--line)}
+.row:last-child{border-bottom:0}
+.row .main{flex:1;min-width:0}
+.row .tt{font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .st{font-size:13px;color:var(--ink2)}
+.empty{padding:16px;text-align:center;color:var(--ink2)}
+.av{width:26px;height:26px;border-radius:50%;display:inline-grid;place-items:center;font-size:12px;font-weight:800;color:#fff;flex:none}
+.av.a{background:var(--pen)}.av.b{background:var(--marker)}.av.ab{background:var(--ink)}
+.big{font-family:Fraunces,serif;font-weight:800;font-size:34px;letter-spacing:-.02em;line-height:1}
+</style>
+
+<style>
+/* ---------- painel ---------- */
+.road{position:relative;border-radius:16px;overflow:hidden;background:#fbf6e9;border:2px solid var(--ink);margin-bottom:18px}
+.road svg.scene{display:block;width:100%;height:auto}
+.road .hello{position:absolute;left:20px;top:16px;right:20px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;pointer-events:none}
+.road .hello *{pointer-events:auto}
+@media (max-width:700px){.road .hello{position:static;padding:14px 14px 0}.road .hello h2{font-size:28px}}
+.road .hello h2{font-family:Fraunces,serif;font-weight:650;font-size:clamp(24px,4vw,38px);line-height:1.05;letter-spacing:-.02em}
+.road .hello p{color:var(--ink2);font-weight:700}
+.cnt{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-start}
+.cnt div{background:#fff;border:2px solid var(--ink);border-radius:12px;padding:6px 10px;text-align:center;min-width:76px;box-shadow:0 3px 0 var(--ink)}
+.cnt b{display:block;font-family:Fraunces,serif;font-weight:800;font-size:24px;line-height:1.05}
+.cnt span{font-size:12px;font-weight:800;color:var(--ink2)}
+.gauge{display:block;width:100%;max-width:230px;margin:0 auto}
+.needle{transition:transform 1.6s cubic-bezier(.34,1.56,.64,1);transform-origin:120px 120px}
+.tank-legend{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;text-align:center;margin-top:6px}
+.tank-legend b{display:block;font-weight:800}
+.tank-legend span{font-size:12px;color:var(--ink2)}
+.rings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.ring{display:flex;align-items:center;gap:10px}
+.ring svg{width:58px;height:58px;flex:none}
+.ring circle.p{transition:stroke-dasharray 1.4s var(--ease)}
+.ring .l{font-weight:800;font-size:14px;line-height:1.2}
+.ring .s{font-size:12px;color:var(--ink2)}
+.gym{display:flex;align-items:flex-end;justify-content:center;gap:10px;height:150px}
+@keyframes jjArmL{0%,100%{transform:rotate(18deg)}50%{transform:rotate(-140deg)}}
+@keyframes jjArmR{0%,100%{transform:rotate(-18deg)}50%{transform:rotate(140deg)}}
+@keyframes jjBody{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes squat{0%,100%{transform:translateY(0) scaleY(1)}50%{transform:translateY(8px) scaleY(.9)}}
+.jj .bd{animation:jjBody .9s var(--ease) infinite}
+.jj .al{transform-box:fill-box;transform-origin:90% 10%;animation:jjArmL .9s var(--ease) infinite}
+.jj .ar{transform-box:fill-box;transform-origin:10% 10%;animation:jjArmR .9s var(--ease) infinite}
+.sq .bd{transform-box:fill-box;transform-origin:50% 100%;animation:squat 1.2s ease-in-out infinite}
+.week7{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:10px}
+.week7 span{display:grid;place-items:center;height:30px;border-radius:8px;font-size:12px;font-weight:800;background:var(--paper2);color:var(--ink3)}
+.week7 span.on{background:var(--leaf);color:var(--ink)}
+.week7 span.today{outline:2px solid var(--ink)}
+.deps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0 6px}
+.dep{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:12px;border:2px dashed var(--line);text-align:left;min-height:54px;transition:transform .16s var(--ease)}
+.dep:active{transform:scale(.97)}
+.dep.ok{border-style:solid;border-color:#a9cf86;background:#f2f8ea;cursor:default}
+.dep b{display:block;font-size:14px;line-height:1.2}.dep small{display:block;font-size:12px;color:var(--ink2)}
+.dep i{margin-left:auto;font-style:normal;font-weight:800;font-size:18px}
+.fora{margin-top:8px;font-size:13px;font-weight:700;text-align:center;padding:6px 10px;border-radius:10px;background:var(--paper2)}
+.fora span{display:block;font-weight:600;color:var(--ink3);font-size:12px}
+.wheel-mini{width:84px;height:84px;flex:none}
+@keyframes spinSlow{to{transform:rotate(360deg)}}
+.wheel-mini g{transform-origin:50px 50px;animation:spinSlow 14s linear infinite}
+</style>
+
+<style>
+/* ---------- agenda ---------- */
+.wk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+.day{background:#fff;border-radius:12px;min-height:250px;padding:10px 8px;display:flex;flex-direction:column;gap:6px;box-shadow:0 1px 0 var(--line)}
+.day.today{box-shadow:0 0 0 2px var(--ink)}
+.day .dh{display:flex;justify-content:space-between;align-items:baseline;padding:0 2px 6px;border-bottom:2px solid var(--paper2)}
+.day .dh b{font-family:Fraunces,serif;font-weight:800;font-size:24px;line-height:1}
+.day .dh span{font-size:12px;font-weight:800;color:var(--ink3);text-transform:lowercase}
+.ev{text-align:left;width:100%;border-radius:10px;padding:7px 8px;background:var(--c,#eee);font-size:13px;line-height:1.25;display:flex;flex-direction:column;gap:2px;transition:transform .16s var(--ease)}
+.ev:active{transform:scale(.98)}
+.ev .h{font-size:12px;font-weight:800;opacity:.8;display:flex;justify-content:space-between;gap:4px}
+.ev .n{font-weight:800}
+.ev.done{opacity:.55}
+.ev.done .n{text-decoration:line-through}
+.addday{margin-top:auto;height:34px;border-radius:10px;border:2px dashed var(--line);color:var(--ink3);font-weight:800;font-size:13px}
+@media (max-width:860px){.wk{grid-template-columns:minmax(0,1fr)}.day{min-height:0}.addday{margin-top:4px}}
+.mcal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;text-align:center;font-size:13px}
+.mcal span{height:34px;display:grid;place-items:center;border-radius:8px;position:relative;font-weight:700}
+.mcal span.h{font-size:11px;color:var(--ink3);font-weight:800;height:22px}
+.mcal span.td{background:var(--ink);color:var(--paper)}
+.mcal span.has::after{content:"";position:absolute;bottom:4px;width:5px;height:5px;border-radius:50%;background:var(--marker)}
+</style>
+
+<style>
+/* ---------- rolês ---------- */
+.rcards{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+.rc{background:#fff;border-radius:14px;padding:16px 16px 14px;position:relative;box-shadow:0 1px 0 var(--line),0 8px 16px rgba(60,35,10,.1);display:flex;flex-direction:column;gap:8px;transform:rotate(var(--r,0deg))}
+.rc h3{font-family:Fraunces,serif;font-weight:650;font-size:20px;line-height:1.15}
+.rc .meta{font-size:13px;color:var(--ink2);display:flex;flex-wrap:wrap;gap:4px 12px}
+.rc .cost{display:grid;grid-template-columns:1fr auto;gap:2px 10px;font-size:13px;color:var(--ink2);padding:8px 10px;border-radius:10px;background:var(--paper2)}
+.rc .cost b{color:var(--ink)}
+.rc .tot{display:flex;justify-content:space-between;align-items:baseline;margin-top:2px}
+.rc .tot b{font-family:Fraunces,serif;font-weight:800;font-size:26px}
+.rc .upd{font-size:12px;color:var(--ink3)}
+.rc .acts{display:flex;gap:6px;margin-top:auto;padding-top:4px}
+.wheelbox{display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+.wheel{width:220px;height:220px;position:relative;flex:none}
+.wheel svg{width:100%;height:100%}
+.wheel .w{transform-origin:110px 110px;transition:transform 3.4s cubic-bezier(.12,.8,.18,1)}
+.wheel .ptr{position:absolute;left:50%;top:-6px;margin-left:-12px;width:24px;height:30px}
+.calc{display:grid;gap:10px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.calc .res{grid-column:1/-1;background:var(--paper2);border-radius:12px;padding:12px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+</style>
+
+<style>
+/* ---------- metas e datas ---------- */
+.goal{display:flex;flex-direction:column;gap:8px}
+.goal .gt{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.goal .gv{font-size:14px;color:var(--ink2)}
+.dd{display:flex;align-items:center;gap:14px;padding:12px 4px;border-bottom:1px dashed var(--line)}
+.dd:last-child{border:0}
+.dd .n{width:74px;text-align:center;flex:none;background:var(--c,var(--paper2));border-radius:12px;padding:6px 0;border:2px solid var(--ink)}
+.dd .n b{display:block;font-family:Fraunces,serif;font-weight:800;font-size:28px;line-height:1}
+.dd .n span{font-size:11px;font-weight:800}
+</style>
+
+<style>
+/* ---------- álbum ---------- */
+.amap{position:relative;width:100%;aspect-ratio:16/9;background:#fffdf6;background-image:repeating-linear-gradient(transparent 0 31px,#e3eaf5 31px 32px);border-radius:12px;overflow:hidden;border:1px solid var(--line)}
+.amap svg{position:absolute;inset:0;width:100%;height:100%}
+.amapw{overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:12px}
+@media (max-width:760px){.amap{width:760px}}
+.stk{position:absolute;width:50px;height:50px;margin:-25px 0 0 -25px;border-radius:50%;border:4px solid #fff;box-shadow:0 4px 8px rgba(60,35,10,.35);font-family:Fraunces,serif;font-weight:800;font-size:19px;background:var(--c);transition:transform .2s var(--ease);transform:rotate(var(--r))}
+.stk:active{transform:rotate(var(--r)) scale(.94)}
+@media (hover:hover) and (pointer:fine){.stk:hover{transform:rotate(var(--r)) scale(1.12)}}
+.stk.on{outline:3px solid var(--ink);outline-offset:2px}
+@keyframes draw{from{stroke-dashoffset:var(--len)}to{stroke-dashoffset:0}}
+.pols{display:flex;flex-wrap:wrap;gap:22px 18px;justify-content:flex-start}
+.pol{width:172px;background:#fff;padding:8px 8px 12px;box-shadow:0 6px 14px rgba(60,35,10,.25);transform:rotate(var(--r));position:relative;text-align:left;transition:transform .22s var(--ease)}
+@media (hover:hover) and (pointer:fine){.pol:hover{transform:perspective(700px) rotateX(6deg) rotateY(-6deg) translateY(-6px)}}
+.pol img{width:156px;height:176px;object-fit:cover;background:var(--paper2)}
+.pol .c{display:block;margin-top:8px;font-family:Fraunces,serif;font-weight:650;font-size:15px;line-height:1.2}
+.pol .d{display:block;font-size:12px;color:var(--ink3);font-weight:700;margin-top:2px}
+.pol .tp{position:absolute;left:50%;top:-10px;width:66px;height:20px;margin-left:-33px;transform:rotate(-5deg)}
+.mhead{display:flex;align-items:baseline;gap:10px;margin:26px 0 14px;border-bottom:2px solid var(--ink);padding-bottom:6px}
+.mhead h3{font-family:Fraunces,serif;font-weight:650;font-size:24px}
+.mhead h3.mo{text-transform:capitalize}
+@media (max-width:600px){.pol{width:calc(50% - 9px)}.pol img{width:100%;height:150px}}
+</style>
+
+<style>
+/* ---------- formulários e folha ---------- */
+.fld{display:flex;flex-direction:column;gap:5px;margin-bottom:12px}
+.fld label{font-size:13px;font-weight:800;color:var(--ink2)}
+.fld input,.fld select,.fld textarea{width:100%;min-height:46px;border:2px solid var(--line);border-radius:12px;background:#fff;padding:9px 12px;font-size:16px;outline:none;transition:border-color .15s}
+.fld textarea{min-height:96px;resize:vertical;line-height:1.45}
+.fld input:focus,.fld select:focus,.fld textarea:focus{border-color:var(--ink)}
+.fld .hint{font-size:12px;color:var(--ink3)}
+.f2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.f3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.seg{display:flex;background:var(--paper2);border-radius:12px;padding:3px;gap:3px}
+.seg button{flex:1;min-height:40px;border-radius:9px;font-weight:800;font-size:13px;color:var(--ink2)}
+.seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.1)}
+.back{position:fixed;inset:0;z-index:50;background:rgba(43,42,51,.45);display:flex;align-items:flex-end;justify-content:center;opacity:0;transition:opacity .2s var(--ease)}
+.back.open{opacity:1}
+.panel{background:var(--paper);width:100%;max-width:540px;max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:10px 20px calc(20px + var(--safe-b));transform:translateY(24px);transition:transform .26s var(--ease);overscroll-behavior:contain}
+.back.open .panel{transform:none}
+.panel .grab{width:44px;height:5px;border-radius:5px;background:var(--line);margin:4px auto 12px}
+.panel .ph{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}
+.panel .ph h2{font-family:Fraunces,serif;font-weight:650;font-size:26px;letter-spacing:-.02em;line-height:1.1}
+.x{width:40px;height:40px;border-radius:50%;background:var(--paper2);display:grid;place-items:center;flex:none}
+.x svg{width:18px;height:18px}
+.acts2{display:flex;gap:8px;margin-top:8px}
+.acts2 .btn{flex:1}
+@media (min-width:700px){.back{align-items:center}.panel{border-radius:20px;transform:scale(.96);opacity:0;transition:transform .22s var(--ease),opacity .22s var(--ease)}.back.open .panel{transform:none;opacity:1}.panel .grab{display:none}}
+.toast{position:fixed;left:50%;bottom:calc(96px + var(--safe-b));transform:translate(-50%,10px);background:var(--ink);color:var(--paper);padding:11px 16px;border-radius:12px;font-weight:800;font-size:14px;z-index:60;opacity:0;transition:opacity .18s,transform .18s var(--ease);pointer-events:none;max-width:calc(100% - 32px);text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media (min-width:861px){.toast{bottom:28px}}
+.pop{position:absolute;right:20px;top:72px;width:min(340px,calc(100vw - 40px));background:var(--paper);border-radius:16px;box-shadow:0 18px 40px rgba(43,42,51,.3);padding:14px;z-index:40}
+.gate .tabs,.gate .bnav,.gate .who{display:none!important}
+.demo{max-width:1240px;margin:10px auto 0;padding:0 20px}
+.demo div{background:#fff3c4;border:2px solid var(--ink);border-radius:12px;padding:8px 12px;font-size:13px;font-weight:700;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+</style>
+<div class="demo" id="demoBar"><div>Prévia: os dados de exemplo e o que você cadastrar ficam só neste navegador até ligarmos o Supabase. Em Ajustes dá para copiar um backup.</div></div>
+<div id="modal"></div>
+<div class="toast" id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+{
+/* Conexão: vazio = prévia (dados só neste navegador). Só a URL e a chave pública (anon/publishable) entram aqui. */
+const CONFIG = {SUPABASE_URL:'https://iwqyewyacgpcqsxgkami.supabase.co', SUPABASE_ANON_KEY:'sb_publishable_y_5LtWVO72Usbe4WLDQn6Q_MyVVakxo'};
+const LIVE = !!(CONFIG.SUPABASE_URL && CONFIG.SUPABASE_ANON_KEY && window.supabase);
+/* =====================================================================
+   BASE
+   ===================================================================== */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad = n => String(n).padStart(2, '0');
+const ymd = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const parse = s => { const [y,m,d] = s.split('-').map(Number); return new Date(y, m-1, d); };
+const TODAY = (() => { const d = new Date(); d.setHours(0,0,0,0); return d; })();
+const tStr = ymd(TODAY);
+const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+const diffDays = (a, b) => Math.round((b - a) / 864e5);
+const brl = n => (Number(n) || 0).toLocaleString('pt-BR', {style:'currency', currency:'BRL', maximumFractionDigits: Number(n) % 1 ? 2 : 0});
+const brl2 = n => (Number(n) || 0).toLocaleString('pt-BR', {style:'currency', currency:'BRL'});
+const num = v => { let s = String(v ?? '').trim().replace(/\s|R\$/g, ''); if (!s) return 0; if (s.includes(',')) s = s.replace(/\./g, '').replace(',', '.'); const n = parseFloat(s); return isNaN(n) ? 0 : n; };
+const numTxt = n => String(+n || 0).replace('.', ',');
+const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+const MES = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+const MESL = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+const DS = ['dom','seg','ter','qua','qui','sex','sáb'];
+const fmt = s => { const d = parse(s); return `${d.getDate()} ${MES[d.getMonth()]} ${d.getFullYear()}`; };
+const fmtS = s => { const d = parse(s); return `${DS[d.getDay()]}, ${d.getDate()} ${MES[d.getMonth()]}`; };
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const START = new Date(2024, 10, 22);
+const lsGet = (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } };
+const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } };
+
+const ICON = {
+  home:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 12 4l9 7v9H3z"/><path d="M9 20v-6h6v6"/></svg>',
+  cal:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg>',
+  map:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg>',
+  star:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/></svg>',
+  img:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="m20.5 16-5-5-9 8.5"/></svg>',
+  gear:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>',
+  plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+  x:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>',
+  left:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg>',
+  right:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>',
+  dice:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><circle cx="8.5" cy="8.5" r="1" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1" fill="currentColor"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg>',
+  fuel:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16M3 21h12M4 10h10"/><path d="M14 8h2a2 2 0 0 1 2 2v6a1.5 1.5 0 0 0 3 0V9l-3-3"/></svg>',
+};
+
+/* Gol preto 2021 (perfil), com contorno de adesivo */
+const GOL = (w = 110) => `<svg width="${w}" height="${Math.round(w*.48)}" viewBox="-4 -4 128 62" aria-hidden="true"><g stroke="#fffdf6" stroke-width="7" stroke-linejoin="round" paint-order="stroke"><path d="M6 40 7 30q1-6 8-7l17-2 13-11q3-2 7-2h27q6 0 10 4l11 11q11 2 12 9l1 8q0 4-4 4H9q-4 0-3-4Z" fill="#141518"/><circle cx="29" cy="44" r="10" fill="#1c1c1f"/><circle cx="95" cy="44" r="10" fill="#1c1c1f"/></g><path d="M48 12 37 22h26V12Zm19 0v10h31l-9-9q-2-1-4-1Z" fill="#8fb0d4"/><path d="M8 32h4v6H8z" fill="#d9472f"/><path d="M106 26l9 2-1 4-9-1z" fill="#fff3c4"/><circle cx="29" cy="44" r="4.5" fill="#c9ced6"/><circle cx="95" cy="44" r="4.5" fill="#c9ced6"/><path d="M14 33h96" stroke="#2c2e35" stroke-width="1.5"/></svg>`;
+/* casal (chibi), pose: 'stand' | 'jj' | 'sq' */
+const HIM = (pose = 'stand', w = 46) => `<svg width="${w}" height="${Math.round(w*1.8)}" viewBox="-4 -4 48 80" class="${pose}" aria-hidden="true"><g class="bd"><g stroke="#fffdf6" stroke-width="5" paint-order="stroke" stroke-linejoin="round"><rect x="11" y="56" width="7" height="14" rx="3" fill="#2b3446"/><rect x="22" y="56" width="7" height="14" rx="3" fill="#2b3446"/><rect class="al" x="2" y="34" width="7" height="20" rx="3.5" fill="#e2a982"/><rect class="ar" x="31" y="34" width="7" height="20" rx="3.5" fill="#e2a982"/><rect x="8" y="32" width="24" height="28" rx="9" fill="#18181f"/><circle cx="20" cy="20" r="13" fill="#e2a982"/></g><path d="M7 18c0-9 6-13 13-13s13 4 13 12c-3-3-7-4-13-4s-10 1-13 5z" fill="#2a1c14"/><rect x="11" y="18" width="8" height="6" rx="2" fill="none" stroke="#6b6577" stroke-width="1.5"/><rect x="21" y="18" width="8" height="6" rx="2" fill="none" stroke="#6b6577" stroke-width="1.5"/><path d="M15 28q5 2 10 0" stroke="#2a1c14" stroke-width="2" fill="none" stroke-linecap="round"/></g></svg>`;
+const HER = (pose = 'stand', w = 46) => `<svg width="${w}" height="${Math.round(w*1.8)}" viewBox="-4 -4 48 80" class="${pose}" aria-hidden="true"><g class="bd"><path d="M6 22c0-12 6-17 14-17s14 5 14 17v20c-4 3-24 3-28 0z" fill="#2a1a14" stroke="#fffdf6" stroke-width="5" paint-order="stroke"/><g stroke="#fffdf6" stroke-width="5" paint-order="stroke" stroke-linejoin="round"><rect x="12" y="58" width="6" height="12" rx="3" fill="#e2a982"/><rect x="22" y="58" width="6" height="12" rx="3" fill="#e2a982"/><rect class="al" x="3" y="35" width="6" height="19" rx="3" fill="#e7b28d"/><rect class="ar" x="31" y="35" width="6" height="19" rx="3" fill="#e7b28d"/><path d="M10 34h20l4 26H6z" fill="#d9472f"/></g><circle cx="20" cy="20" r="12" fill="#e7b28d"/><path d="M8 19c1-9 6-12 12-12s11 3 12 12c-4-5-8-6-12-6s-9 1-12 6z" fill="#2a1a14"/><path d="M16 25q4 3 8 0" stroke="#a83a2a" stroke-width="1.8" fill="none" stroke-linecap="round"/></g></svg>`;
+
+/* =====================================================================
+   DADOS (prévia: localStorage; depois: Supabase)
+   ===================================================================== */
+const CATS = {
+  gratis:{l:'Gratuitos', c:'#9bd3c4'}, invest:{l:'Com investimento', c:'#f2c14e'}, arlivre:{l:'Ar livre', c:'#a9cf86'},
+  comer:{l:'Restaurantes e cafés', c:'#f4a6b8'}, viagem:{l:'Viagens', c:'#b9cbf3'}, estudo:{l:'Estudos e diferentes', c:'#d6c4f2'}, treino:{l:'Treinos', c:'#ffbf96'},
+};
+const AGCAT = {rol:{l:'Rolê', c:'#f2c14e'}, noite:{l:'Noite nossa', c:'#f4a6b8'}, estudo:{l:'Estudo', c:'#d6c4f2'}, treino:{l:'Treino', c:'#ffbf96'}, compromisso:{l:'Compromisso', c:'#b9cbf3'}, viagem:{l:'Viagem', c:'#9bd3c4'}};
+const CAT2AG = {gratis:'rol', invest:'rol', arlivre:'rol', comer:'rol', viagem:'viagem', estudo:'estudo', treino:'treino'};
+
+function seed(){
+  const d = n => ymd(addDays(TODAY, n));
+  const m0 = new Date(TODAY.getFullYear(), TODAY.getMonth(), 1);
+  const dm = n => ymd(addDays(m0, n - 1));
+  const ag = [];
+  // passado do mês (feito)
+  const past = [[1,'estudo','Estudo juntos','19:00',0],[2,'treino','Treino juntos','07:00',0],[3,'estudo','Estudo juntos','19:00',0],[4,'treino','Treino juntos','07:00',0],[5,'rol','Cinema','20:00',88],[8,'estudo','Estudo juntos','19:00',0],[9,'treino','Treino juntos','07:00',0],[10,'estudo','Estudo juntos','19:00',0],[11,'treino','Treino juntos','07:00',0],[12,'noite','Noite nossa','21:00',175],[14,'treino','Treino juntos','07:00',0]];
+  past.forEach(([dd, cat, t, h, c]) => { const ds = dm(dd); if (ds < tStr) ag.push({id:uid(), title:t, date:ds, time:h, cat, who:'ab', cost:c, done:true, by:'a', place:'', pay: t === 'Cinema' ? 'a' : 'ab'}); });
+  // futuro
+  const fut = [[1,'estudo','Estudo juntos','19:00',0,'a',''],[2,'treino','Treino juntos','07:00',0,'a',''],[3,'rol','Pôr do sol no Pontão','17:00',40,'b','Pontão do Lago Sul'],[5,'compromisso','Consulta / compromisso','15:00',0,'a',''],[6,'estudo','Estudo juntos','19:00',0,'a',''],[9,'noite','Noite nossa','21:00',169,'b',''],[17,'rol','Trilha e cachoeira','08:00',106,'b','']];
+  fut.forEach(([n, cat, t, h, c, by, place]) => ag.push({id:uid(), title:t, date:d(n), time:h, cat, who:'ab', cost:c, done:false, by, place, pay: t.startsWith('Trilha') ? 'b' : 'ab'}));
+  return {
+    v:1,
+    people:{a:{name:'Davi', bday:''}, b:{name:'Bárbara', bday:''}},
+    car:{model:'Gol 2021', fuelType:'gasolina', gas:6.2, eth:4.3, gasCity:13, gasRoad:15, ethCity:9, ethRoad:10.5, kmMonth:186},
+    fund:{day:5, each:250},
+    account:{entries:[{id:uid(), d:dm(5), t:'Depósito do Davi', v:250, by:'a', pay:'ab', kind:'dep'}, {id:uid(), d:dm(5), t:'Depósito da Bárbara', v:250, by:'b', pay:'ab', kind:'dep'}, {id:uid(), d:dm(8), t:'Mercado do piquenique', v:-46, by:'b', pay:'b', kind:'gasto'}].filter(e => e.d <= tStr)},
+    roles:[
+      {id:uid(), name:'Pôr do sol no Pontão', cat:'gratis', place:'Pontão do Lago Sul', time:'17:00', km:24, road:false, base:0, extras:25, note:'Água de coco e estacionamento', upd:tStr},
+      {id:uid(), name:'Piquenique no Parque da Cidade', cat:'arlivre', place:'Parque da Cidade', time:'16:00', km:12, road:false, base:0, extras:40, note:'Levar toalha e lanche', upd:tStr},
+      {id:uid(), name:'Estudar numa biblioteca diferente', cat:'estudo', place:'Biblioteca Nacional de Brasília', time:'14:00', km:18, road:false, base:0, extras:15, note:'Café depois', upd:tStr},
+      {id:uid(), name:'Café da manhã numa padaria nova', cat:'comer', place:'A escolher', time:'09:00', km:10, road:false, base:60, extras:0, note:'', upd:tStr},
+      {id:uid(), name:'Trilha e cachoeira', cat:'arlivre', place:'A pesquisar', time:'08:00', km:120, road:true, base:30, extras:40, note:'Conferir entrada e se precisa agendar', upd:''},
+      {id:uid(), name:'Cinema', cat:'invest', place:'Shopping', time:'20:00', km:20, road:false, base:60, extras:35, note:'Ingressos + pipoca', upd:tStr},
+      {id:uid(), name:'Noite nossa', cat:'invest', place:'', time:'21:00', km:30, road:false, base:120, extras:30, note:'', upd:tStr, priv:true},
+      {id:uid(), name:'Fim de semana em Pirenópolis', cat:'viagem', place:'Pirenópolis (GO)', time:'', km:300, road:true, base:400, extras:200, note:'Pousada + comida, valores a atualizar', upd:''},
+      {id:uid(), name:'Treino ao ar livre', cat:'treino', place:'Parque da Cidade', time:'07:00', km:12, road:false, base:0, extras:0, note:'', upd:tStr},
+    ],
+    agenda:ag,
+    goals:[
+      {id:uid(), title:'Viagem dos 3 anos', desc:'Comemorar 22/11/2027 fora de Brasília', owner:'ab', target:3000, saved:640, due:'2027-11-01'},
+      {id:uid(), title:'Fundo do Gol', desc:'Revisão, pneus e imprevistos', owner:'ab', target:1500, saved:400, due:'2027-03-01'},
+    ],
+    dates:[
+      {id:uid(), title:'Aniversário de namoro', date:'2024-11-22', yearly:true, kind:'namoro'},
+      {id:uid(), title:'Aniversário do Davi', date:'', yearly:true, kind:'niver', person:'a'},
+      {id:uid(), title:'Aniversário da Bárbara', date:'', yearly:true, kind:'niver', person:'b'},
+      {id:uid(), title:'Natal', date:'2024-12-25', yearly:true, kind:'outro'},
+    ],
+    mins:[{id:'m1', label:'Treino juntos', cat:'treino', per:'semana', n:2}, {id:'m2', label:'Estudo juntos', cat:'estudo', per:'semana', n:2}, {id:'m3', label:'Rolê no fim de semana', cat:'rol', per:'fds', n:1}, {id:'m4', label:'Noite nossa', cat:'noite', per:'mes', n:2}],
+    moments:[
+      {id:uid(), title:'O começo', caption:'As alianças, numa garagem escura. Começou ali.', date:'2024-11-22', place:'Brasília', img:'img/L2-05.jpg'},
+      {id:uid(), title:'Joinha debaixo da tenda', caption:'Ainda na fase do aparelho.', date:'', place:'', img:'img/L1-04.jpg'},
+      {id:uid(), title:'Caiaque nº 88', caption:'Remos para o alto debaixo da Ponte JK.', date:'', place:'Lago Paranoá', img:'img/L3-14.jpg'},
+      {id:uid(), title:'Luz de velas', caption:'Um concerto inteiro iluminado por velas.', date:'', place:'', img:'img/L1-01.jpg'},
+      {id:uid(), title:'Real Circo', caption:'Luzes, palhaço e um abraço na porta.', date:'', place:'', img:'img/L2-18.jpg'},
+      {id:uid(), title:'Pirenópolis', caption:'Um ano juntos, e a cidade já acesa para o Natal.', date:'2025-11-21', place:'Pirenópolis (GO)', img:'img/L2-13.jpg'},
+      {id:uid(), title:'A cachoeira', caption:'Molhados, felizes e sem pressa.', date:'2025-11-22', place:'Pirenópolis (GO)', img:'img/L1-18.jpg'},
+      {id:uid(), title:'Me segue', caption:'De mãos dadas na água.', date:'2025-11-22', place:'Pirenópolis (GO)', img:'img/L2-01.jpg'},
+      {id:uid(), title:'A Matriz acesa', caption:'A igreja inteira em luzes de Natal.', date:'2025-11-23', place:'Pirenópolis (GO)', img:'img/L3-03.jpg'},
+      {id:uid(), title:'O vestido laranja', caption:'Uma noite bonita perto do lago.', date:'', place:'', img:'img/L2-17.jpg'},
+      {id:uid(), title:'De terno e gravata', caption:'Arrumados para uma noite especial.', date:'', place:'', img:'img/L2-15.jpg'},
+      {id:uid(), title:'Elevador e a garrafa', caption:'O presente que ele queria muito.', date:'', place:'', img:'img/L2-09.jpg'},
+    ],
+    feed:[{t:'Bárbara programou Pôr do sol no Pontão', d:tStr}, {t:'Bárbara programou Noite nossa', d:tStr}],
+  };
+}
+function migrate(d){
+  if (d.people && d.people.a.name === 'Cruz'){ d.people.a.name = 'Davi'; (d.dates || []).forEach(x => { if (x.title === 'Aniversário do Cruz') x.title = 'Aniversário do Davi'; }); (d.account?.entries || []).forEach(e => { if (e.t === 'Depósito do Cruz') e.t = 'Depósito do Davi'; }); }
+  d.moments = d.moments || []; d.feed = d.feed || [];
+  if (!d.fund) d.fund = {day:5, each: d.budget ? Math.round(d.budget / 2) : 250};
+  const c = d.car || {};
+  if (c.gas == null) d.car = {model:c.model || 'Gol 2021', fuelType:'gasolina', gas:c.fuel || 6.2, eth:4.3, gasCity:c.kmlCity || 13, gasRoad:c.kmlRoad || 15, ethCity:9, ethRoad:10.5, kmMonth:c.kmMonth || 0};
+  d.agenda.forEach(e => { if (!e.pay) e.pay = 'ab'; });
+  d.account.entries = d.account.entries.filter(e => !(e.v < 0 && !e.kind && d.agenda.some(a => a.done && a.title === e.t && +a.cost === -e.v)));
+  d.account.entries.forEach(e => { if (!e.pay) e.pay = 'ab'; if (!e.kind) e.kind = e.v > 0 ? 'dep' : 'gasto'; });
+  return d;
+}
+let DB = migrate(lsGet('nos_caderno_v1', null) || seed());
+const save = () => { if (LIVE){ if (ME) pushSoon(); return; } if (!lsSet('nos_caderno_v1', DB)) toast('Não consegui salvar neste navegador'); };
+if (!LIVE) save();
+const S = {view: lsGet('nos_view', 'painel'), me: lsGet('nos_me', 'a'), wk: 0, cat: 'todos', amode: 'mapa', sel: null};
+const nameOf = w => w === 'a' ? DB.people.a.name : w === 'b' ? DB.people.b.name : 'Os dois';
+const avOf = w => `<span class="av ${w}" title="${esc(nameOf(w))}">${w === 'ab' ? '♡' : esc((nameOf(w)[0] || '?').toUpperCase())}</span>`;
+
+/* custos */
+const fuelPrice = (f = DB.car.fuelType) => f === 'etanol' ? +DB.car.eth : +DB.car.gas;
+const kmlFor = (f, road) => +DB.car[(f === 'etanol' ? 'eth' : 'gas') + (road ? 'Road' : 'City')] || 0;
+const FUELN = (f = DB.car.fuelType) => f === 'etanol' ? 'Etanol' : 'Gasolina';
+const kml = r => kmlFor(DB.car.fuelType, r.road);
+const fuelOf = r => (+r.km > 0 && kml(r) > 0) ? +r.km / kml(r) * fuelPrice() : 0;
+function bestFuel(){
+  const g = kmlFor('gasolina', false) ? +DB.car.gas / kmlFor('gasolina', false) : 0, e = kmlFor('etanol', false) ? +DB.car.eth / kmlFor('etanol', false) : 0;
+  if (!g || !e) return '';
+  const best = e < g ? 'etanol' : 'gasolina';
+  return `Hoje compensa <b>${best}</b>: ${brl2(Math.min(e, g))} por km, contra ${brl2(Math.max(e, g))} com ${best === 'etanol' ? 'gasolina' : 'etanol'}.`;
+}
+const totOf = r => (+r.base || 0) + (+r.extras || 0) + fuelOf(r);
+
+/* mês */
+const mKey = d => d.slice(0, 7);
+const curM = mKey(tStr);
+function month(){
+  const budget = +DB.fund.each * 2;
+  let gasto = 0, res = 0; const fora = {a:0, b:0};
+  DB.agenda.forEach(e => { if (mKey(e.date) !== curM) return; const c = +e.cost || 0; if ((e.pay || 'ab') !== 'ab'){ fora[e.pay] += c; return; } if (e.done) gasto += c; else res += c; });
+  DB.account.entries.forEach(e => { if (mKey(e.d) !== curM || e.v >= 0) return; if ((e.pay || 'ab') === 'ab') gasto += -e.v; else fora[e.pay] += -e.v; });
+  return {budget, gasto, res, livre: budget - gasto - res, fora};
+}
+function ledger(){
+  const L = DB.account.entries.map(e => ({d:e.d, t:e.t, v:+e.v, pay:e.pay || 'ab', by:e.by || 'ab'}));
+  DB.agenda.forEach(e => { if (e.done && +e.cost) L.push({d:e.date, t:e.title, v:-e.cost, pay:e.pay || 'ab', by:e.pay !== 'ab' ? e.pay : (e.by || 'ab')}); });
+  return L.sort((a, b) => b.d.localeCompare(a.d));
+}
+const cashBal = () => ledger().filter(x => x.pay === 'ab').reduce((a, x) => a + x.v, 0);
+const depOk = w => DB.account.entries.some(e => e.kind === 'dep' && e.by === w && mKey(e.d) === curM);
+function minProg(m){
+  const mm = TODAY.getMonth(), yy = TODAY.getFullYear(), days = new Date(yy, mm + 1, 0).getDate();
+  let target = m.n;
+  if (m.per === 'semana') target = Math.round(m.n * days / 7);
+  if (m.per === 'fds'){ let s = 0; for (let i = 1; i <= days; i++) if (new Date(yy, mm, i).getDay() === 6) s++; target = m.n * s; }
+  const done = DB.agenda.filter(e => mKey(e.date) === curM && e.done && e.cat === m.cat).length;
+  return {done, target, frac: Math.min(1, done / target)};
+}
+function pace(){
+  const days = new Date(TODAY.getFullYear(), TODAY.getMonth() + 1, 0).getDate(), fr = TODAY.getDate() / days;
+  let exp = 0, done = 0;
+  DB.mins.forEach(m => { const p = minProg(m); exp += p.target * fr; done += Math.min(p.done, p.target); });
+  return exp ? Math.max(0, Math.min(140, Math.round(done / exp * 100))) : 0;
+}
+function nextOf(dateStr, yearly){
+  if (!dateStr) return null;
+  const d = parse(dateStr);
+  if (!yearly) return d;
+  let n = new Date(TODAY.getFullYear(), d.getMonth(), d.getDate());
+  if (n < TODAY) n = new Date(TODAY.getFullYear() + 1, d.getMonth(), d.getDate());
+  return n;
+}
+
+/* =====================================================================
+   NAVEGAÇÃO
+   ===================================================================== */
+const NAV = [['painel','Painel','home','#fffdf6'],['agenda','Agenda','cal','#f4a6b8'],['roles','Rolês','map','#9bd3c4'],['metas','Metas','star','#f2c14e'],['album','Álbum','img','#b9cbf3'],['ajustes','Ajustes','gear','#e9dcc4']];
+function chrome(){
+  $('#tabs').innerHTML = NAV.map(([k,l,,c]) => `<button class="tab ${S.view===k?'on':''}" style="--c:${c}" data-act="nav" data-v="${k}">${l}</button>`).join('');
+  $('#bnav').innerHTML = NAV.map(([k,l,ic]) => `<button class="${S.view===k?'on':''}" data-act="nav" data-v="${k}">${ICON[ic]}${l}</button>`).join('');
+  $('#meSel').innerHTML = LIVE ? `<button class="on" data-act="nav" data-v="ajustes">${esc(nameOf(S.me))}</button>` : ['a','b'].map(w => `<button class="${S.me===w?'on':''}" data-act="me" data-w="${w}">${esc(DB.people[w].name)}</button>`).join('');
+  const soon = DB.agenda.filter(e => !e.done && e.date >= tStr && diffDays(TODAY, parse(e.date)) <= 2).length;
+  $('#bellN').textContent = soon; $('#bellN').classList.toggle('hidden', !soon);
+  $('#daysTop').textContent = `${diffDays(START, TODAY)} dias · desde 22 nov 2024`;
+}
+function render(){
+  chrome();
+  const v = {painel:vPainel, agenda:vAgenda, roles:vRoles, metas:vMetas, album:vAlbum, ajustes:vAjustes}[S.view] || vPainel;
+  $('#view').innerHTML = v();
+  after();
+}
+/* animações depois de desenhar: ponteiros, barras, contadores, mapa */
+function after(){
+  const go = () => {
+    document.querySelectorAll('[data-rot]').forEach(n => n.style.transform = `rotate(${n.dataset.rot}deg)`);
+    document.querySelectorAll('[data-w]').forEach(n => { if (n.tagName === 'I') n.style.width = n.dataset.w + '%'; });
+    document.querySelectorAll('[data-dash]').forEach(n => n.setAttribute('stroke-dasharray', n.dataset.dash));
+  };
+  if (reduce) go(); else requestAnimationFrame(() => requestAnimationFrame(go));
+  document.querySelectorAll('[data-count]').forEach(n => {
+    const to = +n.dataset.count, pre = n.dataset.pre || '', money = n.dataset.money;
+    const show = v => n.textContent = money ? brl(v) : pre + Math.round(v);
+    if (reduce){ show(to); return; }
+    const t0 = performance.now(), dur = 1100;
+    const step = t => { const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3); show(to * e); if (k < 1) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+  });
+  if (S.view === 'album' && S.amode === 'mapa') placeStickers();
+  if (S.view === 'album') ensureUrls();
+  if (S.view === 'roles') calcUpdate();
+  document.querySelectorAll('svg[data-anim]').forEach(s => { try { reduce ? s.pauseAnimations() : s.unpauseAnimations(); } catch {} });
+}
+
+/* =====================================================================
+   PAINEL
+   ===================================================================== */
+function gaugeFuel(frac){
+  frac = Math.max(0, Math.min(1, frac));
+  const ang = -100 + 200 * frac;
+  let ticks = '';
+  for (let i = 0; i <= 8; i++){ const a = (-100 + 25 * i - 90) * Math.PI / 180, r1 = 92, r2 = i % 4 === 0 ? 74 : 82; ticks += `<line x1="${120 + r1*Math.cos(a)}" y1="${120 + r1*Math.sin(a)}" x2="${120 + r2*Math.cos(a)}" y2="${120 + r2*Math.sin(a)}" stroke="#2b2a33" stroke-width="${i%4===0?4:2.5}" stroke-linecap="round"/>`; }
+  return `<svg class="gauge" viewBox="0 0 240 160" role="img" aria-label="Tanque do mês: ${Math.round(frac*100)}% do orçamento livre">
+    <path d="M${120 + 100*Math.cos(-190*Math.PI/180)} ${120 + 100*Math.sin(-190*Math.PI/180)} A100 100 0 0 1 ${120 + 100*Math.cos(-160*Math.PI/180)} ${120 + 100*Math.sin(-160*Math.PI/180)}" fill="none" stroke="#d9472f" stroke-width="7" stroke-linecap="round"/>
+    ${ticks}
+    <text x="38" y="150" font-family="Fraunces" font-weight="800" font-size="20" fill="#2b2a33">E</text><text x="190" y="150" font-family="Fraunces" font-weight="800" font-size="20" fill="#2b2a33">F</text>
+    <g class="needle" data-rot="${ang}" style="transform:rotate(-100deg)"><path d="M117 120 L120 38 L123 120Z" fill="#d9472f"/></g>
+    <circle cx="120" cy="120" r="11" fill="#2b2a33"/><circle cx="120" cy="120" r="4" fill="#fffdf6"/>
+    <g transform="translate(108 132)" fill="none" stroke="#5b5666" stroke-width="2" stroke-linejoin="round"><rect x="0" y="0" width="13" height="16" rx="2"/><path d="M13 4h4l2 3v8a1.5 1.5 0 0 1-3 0v-4"/><path d="M3 5h7"/></g></svg>`;
+}
+function gaugeSpeed(v){
+  const ang = -120 + 240 * Math.min(1, v / 140);
+  let ticks = '', lab = '';
+  for (let i = 0; i <= 14; i++){ const a = (-120 + i * (240/14) - 90) * Math.PI / 180, big = i % 2 === 0, r2 = big ? 76 : 84; ticks += `<line x1="${120 + 94*Math.cos(a)}" y1="${120 + 94*Math.sin(a)}" x2="${120 + r2*Math.cos(a)}" y2="${120 + r2*Math.sin(a)}" stroke="${i>=10?'#d9472f':'#2b2a33'}" stroke-width="${big?3.5:2}" stroke-linecap="round"/>`;
+    if (big) lab += `<text x="${120 + 62*Math.cos(a)}" y="${120 + 62*Math.sin(a) + 5}" text-anchor="middle" font-family="Nunito" font-weight="800" font-size="12" fill="#5b5666">${i*10}</text>`; }
+  return `<svg class="gauge" viewBox="0 0 240 200" role="img" aria-label="Ritmo do mês: ${v} quilômetros por hora">
+    <circle cx="120" cy="120" r="104" fill="#fff" stroke="#2b2a33" stroke-width="3"/>${ticks}${lab}
+    <g class="needle" data-rot="${ang}" style="transform:rotate(-120deg)"><path d="M117 120 L120 34 L123 120Z" fill="#d9472f"/></g>
+    <circle cx="120" cy="120" r="12" fill="#2b2a33"/>
+    <text x="120" y="168" text-anchor="middle" font-family="Fraunces" font-weight="800" font-size="30" fill="#2b2a33" data-count="${v}">0</text>
+    <text x="120" y="186" text-anchor="middle" font-family="Nunito" font-weight="800" font-size="11" fill="#5b5666">km/h do casal</text></svg>`;
+}
+function ringSVG(frac, color, lbl){
+  const r = 23, c = 2 * Math.PI * r;
+  return `<svg viewBox="0 0 58 58" aria-hidden="true"><circle cx="29" cy="29" r="${r}" fill="none" stroke="#f1ead9" stroke-width="7"/><circle class="p" cx="29" cy="29" r="${r}" fill="none" stroke="${color}" stroke-width="7" stroke-linecap="round" stroke-dasharray="0 ${c}" data-dash="${(c*frac).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 29 29)"/><text x="29" y="33" text-anchor="middle" font-family="Nunito" font-weight="800" font-size="12" fill="#2b2a33">${lbl}</text></svg>`;
+}
+function vPainel(){
+  const mo = month(), p = pace();
+  const days = diffDays(START, TODAY);
+  const up = DB.agenda.filter(e => !e.done && e.date >= tStr).sort((a,b) => (a.date + a.time).localeCompare(b.date + b.time));
+  const next = up.find(e => e.cat !== 'estudo' && e.cat !== 'treino') || up[0];
+  const nd = next ? diffDays(TODAY, parse(next.date)) : null;
+  const imp = DB.dates.map(d => ({...d, nx: nextOf(d.date, d.yearly)})).filter(d => d.nx).sort((a,b) => a.nx - b.nx);
+  const ann = imp.find(d => d.kind === 'namoro');
+  const bal = cashBal();
+  const dim = new Date(TODAY.getFullYear(), TODAY.getMonth() + 1, 0).getDate(), due = new Date(TODAY.getFullYear(), TODAY.getMonth(), Math.min(+DB.fund.day, dim));
+  const both = depOk('a') && depOk('b'), dd = diffDays(TODAY, due);
+  const dueTxt = both ? `caixa de ${MESL[TODAY.getMonth()]} completo` : dd > 0 ? `depósito em ${dd} ${dd === 1 ? 'dia' : 'dias'} (dia ${DB.fund.day})` : dd === 0 ? 'hoje é dia do depósito' : `o depósito era dia ${DB.fund.day}`;
+  // treinos da semana
+  const wkStart = addDays(TODAY, -((TODAY.getDay() + 6) % 7));
+  const wkDays = [...Array(7)].map((_, i) => { const ds = ymd(addDays(wkStart, i)); return {l: DS[(i + 1) % 7][0].toUpperCase(), on: DB.agenda.some(e => e.date === ds && e.cat === 'treino' && e.done), today: ds === tStr}; });
+  const treinoMes = DB.agenda.filter(e => mKey(e.date) === curM && e.cat === 'treino' && e.done).length;
+  const goals = DB.goals.slice(0, 3);
+  const fuelMonth = kmlFor(DB.car.fuelType, false) ? +DB.car.kmMonth / kmlFor(DB.car.fuelType, false) * fuelPrice() : 0;
+  const pct = x => mo.budget > 0 ? Math.max(0, Math.min(100, x / mo.budget * 100)) : 0;
+  return `
+  <div class="road">
+    <svg class="scene" viewBox="0 0 1200 300" data-anim aria-hidden="true">
+      <rect width="1200" height="300" fill="#fbf6e9"/>
+      <g fill="none" stroke="#e3eaf5" stroke-width="1.5">${[...Array(9)].map((_, i) => `<path d="M0 ${30 + i*32}H1200"/>`).join('')}</g>
+      <path d="M-20 250 C180 250 260 180 420 190 S700 270 860 230 S1080 160 1220 190" fill="none" stroke="#2b2a33" stroke-width="30" stroke-linecap="round"/>
+      <path d="M-20 250 C180 250 260 180 420 190 S700 270 860 230 S1080 160 1220 190" fill="none" stroke="#fffdf6" stroke-width="3" stroke-dasharray="18 16"/>
+      <g fill="#a9cf86" stroke="#2b2a33" stroke-width="2.5"><circle cx="120" cy="200" r="20"/><circle cx="560" cy="268" r="16"/><circle cx="980" cy="150" r="22"/></g>
+      <g stroke="#2b2a33" stroke-width="3"><path d="M120 220v14M560 284v10M980 172v14"/></g>
+      <g transform="translate(700 135)" fill="none" stroke="#2b2a33" stroke-width="3" stroke-linecap="round"><path d="M0 60Q30-10 60 60M40 60Q75-20 110 60M80 60Q112 0 140 60"/><path d="M-10 60h160"/></g>
+      <g transform="translate(640 66)"><circle r="26" fill="#f2c14e" stroke="#2b2a33" stroke-width="3"/><g stroke="#2b2a33" stroke-width="3" stroke-linecap="round"><path d="M0-40v-8M0 40v8M-40 0h-8M40 0h8M28 28l6 6M-28-28l-6-6M28-28l6-6M-28 28l-6 6"/></g></g>
+      <g><g transform="translate(-50 -40)">${GOL(100).replace('<svg ','<svg x="0" y="0" ')}</g><animateMotion dur="16s" repeatCount="indefinite" rotate="auto" path="M-20 250 C180 250 260 180 420 190 S700 270 860 230 S1080 160 1220 190"/></g>
+    </svg>
+    <div class="hello">
+      <div><p>${esc(DB.people.a.name)} & ${esc(DB.people.b.name)}</p><h2><span data-count="${days}">0</span> dias juntos</h2></div>
+      <div class="cnt">${next ? `<div><b>${nd === 0 ? 'hoje' : nd}</b><span>${nd === 0 ? esc(next.title) : (nd === 1 ? 'dia p/ ' : 'dias p/ ') + esc(next.title.split(' ').slice(0,3).join(' '))}</span></div>` : ''}${ann ? `<div><b>${diffDays(TODAY, ann.nx)}</b><span>dias p/ ${ann.nx.getFullYear() - 2024} anos</span></div>` : ''}</div>
+    </div>
+  </div>
+
+  <div class="grid g3">
+    <section class="card"><div class="tape"></div><div class="ch"><span class="kick">${ICON.fuel.replace('<svg','<svg width="18" height="18"')}Tanque de ${MESL[TODAY.getMonth()]}</span><button class="btn soft sm" data-act="nav" data-v="agenda">Ver mês</button></div>
+      ${gaugeFuel(mo.budget ? mo.livre / mo.budget : 0)}
+      <div class="bar" style="height:14px;display:flex;margin-top:6px"><i data-w="${pct(mo.gasto)}" style="--c:#2b2a33;border-radius:0"></i><i data-w="${pct(mo.res)}" style="--c:#f2c14e;border-radius:0"></i></div>
+      <div class="tank-legend"><div><b class="num" data-count="${mo.gasto}" data-money="1">R$ 0</b><span>gasto</span></div><div><b class="num" data-count="${mo.res}" data-money="1">R$ 0</b><span>reservado</span></div><div><b class="num" style="color:${mo.livre>=0?'var(--ok)':'var(--marker)'}" data-count="${mo.livre}" data-money="1">R$ 0</b><span>livre</span></div></div>
+      <p class="muted" style="font-size:13px;text-align:center;margin-top:8px">Caixa do mês: ${brl(mo.budget)} (${brl(DB.fund.each)} de cada)</p>
+      ${mo.fora.a || mo.fora.b ? `<p class="fora">Pago por fora: ${['a','b'].filter(w => mo.fora[w]).map(w => `${esc(DB.people[w].name)} ${brl(mo.fora[w])}`).join(' · ')}<span>não sai do caixa</span></p>` : ''}
+    </section>
+
+    <section class="card"><div class="tape p"></div><div class="ch"><span class="kick">Ritmo do mês</span><span class="tag" style="--c:${p>=100?'#a9cf86':p>=70?'#f2c14e':'#f4a6b8'}">${p>=100?'em dia':p>=70?'quase lá':'acelerar'}</span></div>
+      ${gaugeSpeed(p)}
+      <p class="muted" style="font-size:13px;text-align:center">100 km/h = mínimos do mês em dia até hoje</p>
+    </section>
+
+    <section class="card"><div class="tape y"></div><div class="ch"><span class="kick">Caixa do casal</span><button class="btn soft sm" data-act="entry">+ lançar</button></div>
+      <div class="big num" data-count="${bal}" data-money="1">R$ 0</div>
+      <p class="muted" style="font-size:13px">${dueTxt}</p>
+      <div class="deps">${['a','b'].map(w => { const ok = depOk(w); return `<button class="dep ${ok ? 'ok' : ''}" ${ok ? 'disabled' : `data-act="depFund" data-w="${w}"`}>${avOf(w)}<span><b>${esc(DB.people[w].name)}</b><small>${ok ? 'depositou ' + brl(DB.fund.each) : 'toque ao depositar'}</small></span><i>${ok ? '✓' : '+'}</i></button>`; }).join('')}</div>
+      ${ledger().slice(0, 4).map(x => `<div class="row">${avOf(x.by)}<div class="main"><div class="tt">${esc(x.t)}</div><div class="st">${fmt(x.d)} · ${x.pay === 'ab' ? 'caixa do casal' : 'pago por ' + esc(nameOf(x.pay))}</div></div><b class="num" style="color:${x.pay !== 'ab' ? 'var(--ink3)' : x.v >= 0 ? 'var(--ok)' : 'var(--ink)'}">${x.v >= 0 ? '+' : ''}${brl(x.v)}</b></div>`).join('')}
+    </section>
+
+    <section class="card"><div class="ch"><span class="kick">Próximos compromissos</span><button class="btn soft sm" data-act="evNew">+ novo</button></div>
+      ${up.slice(0, 5).map(e => `<button class="row" style="width:100%;text-align:left" data-act="ev" data-id="${e.id}"><span class="dot" style="--c:${AGCAT[e.cat].c};width:12px;height:12px"></span><div class="main"><div class="tt">${esc(e.title)}</div><div class="st">${fmtS(e.date)}${e.time ? ' · ' + e.time : ''}${e.cost ? ' · ' + brl(e.cost) : ''}</div></div>${avOf(e.by || 'ab')}</button>`).join('') || '<div class="empty">Nada marcado.</div>'}
+    </section>
+
+    <section class="card"><div class="tape l"></div><div class="ch"><span class="kick">Treinos juntos</span><span class="tag" style="--c:#ffbf96">${treinoMes} no mês</span></div>
+      <div class="gym">${HIM(reduce ? 'stand' : 'jj', 72)}${HER(reduce ? 'stand' : 'sq', 72)}</div>
+      <div class="week7">${wkDays.map(d => `<span class="${d.on?'on':''} ${d.today?'today':''}">${d.l}</span>`).join('')}</div>
+      <p class="muted" style="font-size:13px;margin-top:8px">Marque o treino como feito na Agenda e o dia fica verde.</p>
+    </section>
+
+    <section class="card"><div class="ch"><span class="kick">Datas importantes</span><button class="btn soft sm" data-act="nav" data-v="metas">Todas</button></div>
+      ${imp.slice(0, 4).map(d => { const n = diffDays(TODAY, d.nx); return `<div class="row"><div style="width:54px;text-align:center;flex:none"><div class="big" style="font-size:24px">${n}</div><div class="st" style="font-size:11px;font-weight:800">${n===1?'dia':'dias'}</div></div><div class="main"><div class="tt">${esc(d.title)}</div><div class="st">${d.nx.getDate()} de ${MESL[d.nx.getMonth()]}</div></div></div>`; }).join('')}
+      ${DB.dates.filter(d => !d.date).map(d => `<button class="row" style="width:100%;text-align:left" data-act="dateEdit" data-id="${d.id}"><div style="width:54px;text-align:center;flex:none;color:var(--ink3)">?</div><div class="main"><div class="tt">${esc(d.title)}</div><div class="st" style="color:var(--marker)">toque para colocar a data</div></div></button>`).join('')}
+    </section>
+
+    <section class="card"><div class="ch"><span class="kick">Metas</span><button class="btn soft sm" data-act="nav" data-v="metas">Ver</button></div>
+      ${goals.map(g => { const f = g.target ? Math.min(100, g.saved / g.target * 100) : 0; return `<div class="goal" style="margin-bottom:12px"><div class="gt"><b>${esc(g.title)}</b>${avOf(g.owner)}</div><div class="bar"><i data-w="${f.toFixed(1)}" style="--c:${g.owner==='a'?'var(--pen)':g.owner==='b'?'var(--marker)':'#5c9a7c'}"></i></div><div class="gv num">${brl(g.saved)} de ${brl(g.target)}</div></div>`; }).join('')}
+    </section>
+
+    <section class="card"><div class="ch"><span class="kick">Mínimos do mês</span></div>
+      <div class="rings">${DB.mins.map(m => { const pr = minProg(m); return `<div class="ring">${ringSVG(pr.frac, AGCAT[m.cat].c === '#d6c4f2' ? '#8f6fd6' : AGCAT[m.cat].c === '#ffbf96' ? '#e8834f' : AGCAT[m.cat].c === '#f4a6b8' ? '#d9567a' : '#d6a21e', pr.done + '/' + pr.target)}<div><div class="l">${esc(m.label)}</div><div class="s">${m.per === 'semana' ? m.n + '× por semana' : m.per === 'fds' ? 'todo fim de semana' : m.n + '× no mês'}</div></div></div>`; }).join('')}</div>
+    </section>
+
+    <section class="card" style="display:flex;flex-direction:column;gap:12px"><div class="ch" style="margin:0"><span class="kick">${ICON.fuel.replace('<svg','<svg width="18" height="18"')}${esc(DB.car.model)}</span><span class="tag" style="--c:${DB.car.fuelType === 'etanol' ? '#a9cf86' : '#f2c14e'}">${FUELN()}</span></div>
+      <div style="display:flex;align-items:center;gap:14px">${GOL(120)}<div><div class="big num" style="font-size:26px">${numTxt(kmlFor(DB.car.fuelType, false))} km/l</div><div class="muted" style="font-size:13px">cidade · ${numTxt(kmlFor(DB.car.fuelType, true))} na estrada</div></div></div>
+      <div class="row" style="padding:6px 0"><div class="main"><div class="st">Gasolina</div><b>${brl2(DB.car.gas)}/l</b></div><div class="main"><div class="st">Etanol</div><b>${brl2(DB.car.eth)}/l</b></div><div class="main"><div class="st">No mês</div><b>${numTxt(DB.car.kmMonth)} km ≈ ${brl(fuelMonth)}</b></div></div>
+      ${bestFuel() ? `<p style="font-size:14px">${bestFuel()}</p>` : ''}
+      <button class="btn ink" data-act="roleta">${ICON.dice}Sem ideia? Girar a roleta</button>
+    </section>
+  </div>`;
+}
+
+/* =====================================================================
+   AGENDA
+   ===================================================================== */
+function vAgenda(){
+  const base = addDays(TODAY, -((TODAY.getDay() + 6) % 7) + S.wk * 7);
+  const days = [...Array(7)].map((_, i) => addDays(base, i));
+  const end = days[6];
+  const label = `${days[0].getDate()} ${MES[days[0].getMonth()]} a ${end.getDate()} ${MES[end.getMonth()]}`;
+  const mm = TODAY.getMonth(), yy = TODAY.getFullYear(), first = new Date(yy, mm, 1), dim = new Date(yy, mm + 1, 0).getDate(), off = (first.getDay() + 6) % 7;
+  const has = new Set(DB.agenda.filter(e => mKey(e.date) === curM).map(e => +e.date.slice(8)));
+  const soon = DB.agenda.filter(e => !e.done && e.date >= tStr).sort((a,b) => (a.date+a.time).localeCompare(b.date+b.time)).slice(0, 5);
+  return `
+  <div class="head"><div><div class="kick">Organização da semana</div><h2 class="t">Agenda</h2></div>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+      <button class="btn soft sm" data-act="wk" data-d="-1" aria-label="Semana anterior">${ICON.left}</button>
+      <b style="min-width:150px;text-align:center">${label}</b>
+      <button class="btn soft sm" data-act="wk" data-d="1" aria-label="Próxima semana">${ICON.right}</button>
+      ${S.wk ? '<button class="btn line sm" data-act="wk" data-d="0">Hoje</button>' : ''}
+      <button class="btn ink" data-act="evNew">${ICON.plus}Compromisso</button>
+    </div></div>
+  <div class="wk">${days.map(d => { const ds = ymd(d); const evs = DB.agenda.filter(e => e.date === ds).sort((a,b) => (a.time||'').localeCompare(b.time||'')); return `
+    <div class="day ${ds===tStr?'today':''}"><div class="dh"><b>${d.getDate()}</b><span>${DS[d.getDay()]}</span></div>
+      ${evs.map(e => `<button class="ev ${e.done?'done':''}" style="--c:${AGCAT[e.cat].c}" data-act="ev" data-id="${e.id}"><span class="h"><span>${e.time || 'dia todo'}</span><span>${e.who==='ab'?'♡':esc(nameOf(e.who)[0])}</span></span><span class="n">${esc(e.title)}</span>${e.cost ? `<span>${brl(e.cost)}${(e.pay || 'ab') !== 'ab' ? ' · ' + esc(nameOf(e.pay)) + ' paga' : ''}</span>` : ''}</button>`).join('')}
+      <button class="addday" data-act="evNew" data-date="${ds}">+ adicionar</button></div>`; }).join('')}</div>
+  <div class="grid g2" style="margin-top:18px">
+    <section class="card"><div class="ch"><span class="kick">${MESL[mm]} de ${yy}</span></div>
+      <div class="mcal">${DS.slice(1).concat(DS[0]).map(x => `<span class="h">${x}</span>`).join('')}${'<span></span>'.repeat(off)}${[...Array(dim)].map((_, i) => `<span class="${i+1===TODAY.getDate()?'td':''} ${has.has(i+1)?'has':''}">${i+1}</span>`).join('')}</div>
+    </section>
+    <section class="card"><div class="ch"><span class="kick">Avisos e próximos</span></div>
+      ${soon.map(e => { const n = diffDays(TODAY, parse(e.date)); return `<button class="row" style="width:100%;text-align:left" data-act="ev" data-id="${e.id}"><span class="tag" style="--c:${n<=2?'#f4a6b8':'#f1ead9'}">${n===0?'hoje':n===1?'amanhã':'em '+n+' dias'}</span><div class="main"><div class="tt">${esc(e.title)}</div><div class="st">${fmtS(e.date)}${e.time?' · '+e.time:''} · ${esc(nameOf(e.by||'ab'))} programou</div></div></button>`; }).join('')}
+    </section>
+  </div>`;
+}
+
+/* =====================================================================
+   ROLÊS
+   ===================================================================== */
+function vRoles(){
+  const list = DB.roles.filter(r => S.cat === 'todos' || r.cat === S.cat);
+  const R = [-1.2, .8, -.5, 1.1, -.9, .6];
+  return `
+  <div class="head"><div><div class="kick">Ideias para fazer juntos</div><h2 class="t">Banco de rolês</h2></div><button class="btn ink" data-act="roleNew">${ICON.plus}Novo rolê</button></div>
+  <div class="chips" style="margin-bottom:18px">${[['todos','Todos','#2b2a33']].concat(Object.entries(CATS).map(([k,v]) => [k, v.l, v.c])).map(([k,l,c]) => `<button class="chip ${S.cat===k?'on':''}" style="--c:${k==='todos'?'#2b2a33':c};${S.cat===k&&k==='todos'?'color:#fffdf6':''}" data-act="cat" data-c="${k}">${l}</button>`).join('')}</div>
+  <div class="grid g2" style="margin-bottom:22px">
+    <section class="card"><div class="tape y"></div><div class="ch"><span class="kick">Roleta</span></div>
+      <div class="wheelbox">${wheelSVG()}<div style="flex:1;min-width:180px"><p style="margin-bottom:10px">Gira entre os rolês da categoria escolhida que cabem no que sobra do tanque (${brl(Math.max(0, month().livre))}).</p><button class="btn red" id="spinBtn" data-act="spin">${ICON.dice}Girar</button><p id="spinRes" class="ser" style="font-size:22px;font-weight:650;margin-top:12px;min-height:30px"></p><div id="spinAct"></div></div></div>
+    </section>
+    <section class="card"><div class="tape"></div><div class="ch"><span class="kick">${ICON.fuel.replace('<svg','<svg width="18" height="18"')}Planejar com combustível</span></div>
+      <form class="calc" id="calc">
+        <div class="fld" style="grid-column:1/-1;margin:0"><label for="cDest">Destino</label><input id="cDest" placeholder="Ex.: Lago Paranoá"></div>
+        <div class="fld" style="margin:0"><label for="cKm">Ida e volta (km)</label><input id="cKm" inputmode="decimal" value="30"></div>
+        <div class="fld" style="margin:0"><label for="cCar">Carro</label><select id="cCar"><option value="gol">${esc(DB.car.model)}</option><option value="outro">Outro carro</option></select></div>
+        <div class="fld" style="margin:0"><label for="cFt">Combustível</label><select id="cFt"><option value="gasolina" ${DB.car.fuelType === 'gasolina' ? 'selected' : ''}>Gasolina</option><option value="etanol" ${DB.car.fuelType === 'etanol' ? 'selected' : ''}>Etanol</option></select></div>
+        <div class="fld" style="margin:0"><label for="cRoad">Percurso</label><select id="cRoad"><option value="cidade">Cidade</option><option value="estrada">Estrada</option></select></div>
+        <div class="fld" style="margin:0"><label for="cKml">Consumo (km/l)</label><input id="cKml" inputmode="decimal" value="${numTxt(kmlFor(DB.car.fuelType, false))}"></div>
+        <div class="fld" style="margin:0"><label for="cFuel">Preço do litro (R$)</label><input id="cFuel" inputmode="decimal" value="${numTxt(fuelPrice())}"></div>
+        <div class="fld" style="grid-column:1/-1;margin:0"><label for="cExtra">Outros gastos: entrada, comida… (R$)</label><input id="cExtra" inputmode="decimal" value="0"></div>
+        <div class="res"><div><div class="muted" style="font-size:13px" id="cLit">—</div><div class="big num" id="cTot">R$ 0</div></div><button class="btn ink sm" type="button" data-act="calcSave">Salvar como rolê</button></div>
+      </form>
+    </section>
+  </div>
+  <div class="rcards">${list.map((r, i) => { const f = fuelOf(r), t = totOf(r); return `
+    <article class="rc lift" style="--r:${R[i % R.length]}deg">
+      <div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><span class="tag" style="--c:${CATS[r.cat].c}">${CATS[r.cat].l}</span>${r.priv ? '<span class="tag" style="--c:#f1ead9">privado</span>' : ''}</div>
+      <h3>${esc(r.name)}</h3>
+      <div class="meta">${r.place ? `<span>${esc(r.place)}</span>` : ''}${r.time ? `<span>${r.time}</span>` : ''}${r.km ? `<span>${numTxt(r.km)} km ida e volta</span>` : ''}</div>
+      <div class="cost"><span>Entrada</span><b>${brl2(r.base)}</b><span>${FUELN()}${r.road ? ' (estrada)' : ''}</span><b>${brl2(f)}</b><span>Extras</span><b>${brl2(r.extras)}</b></div>
+      <div class="tot"><span class="muted" style="font-weight:800;font-size:13px">estimativa</span><b class="num">${t ? brl(t) : 'grátis'}</b></div>
+      <div class="upd">${r.upd ? 'Preço atualizado em ' + fmt(r.upd) : 'Preço ainda não pesquisado'}${r.note ? ' · ' + esc(r.note) : ''}</div>
+      <div class="acts"><button class="btn ink sm" data-act="plan" data-id="${r.id}">Programar</button><button class="btn soft sm" data-act="price" data-id="${r.id}">Atualizar preço</button><button class="btn soft sm" data-act="roleEdit" data-id="${r.id}" aria-label="Editar">Editar</button></div>
+    </article>`; }).join('') || '<div class="empty">Nenhum rolê nesta categoria ainda.</div>'}</div>`;
+}
+let wheelItems = [], wheelRot = 0;
+function wheelPool(){
+  const room = Math.max(0, month().livre);
+  return DB.roles.filter(r => (S.cat === 'todos' || r.cat === S.cat) && totOf(r) <= room + .01).slice(0, 10);
+}
+function wheelSVG(){
+  wheelItems = wheelPool();
+  const n = Math.max(1, wheelItems.length), cx = 110, R = 104;
+  const cols = ['#9bd3c4','#f2c14e','#f4a6b8','#b9cbf3','#a9cf86','#ffbf96','#d6c4f2'];
+  const seg = wheelItems.length ? wheelItems.map((r, i) => { const a0 = (i / n) * 2 * Math.PI - Math.PI/2, a1 = ((i + 1) / n) * 2 * Math.PI - Math.PI/2, large = (a1 - a0) > Math.PI ? 1 : 0;
+    const x0 = cx + R*Math.cos(a0), y0 = cx + R*Math.sin(a0), x1 = cx + R*Math.cos(a1), y1 = cx + R*Math.sin(a1), am = (a0 + a1)/2;
+    const lbl = r.name.length > 14 ? r.name.slice(0, 13) + '…' : r.name;
+    return `<path d="M${cx} ${cx}L${x0} ${y0}A${R} ${R} 0 ${large} 1 ${x1} ${y1}Z" fill="${cols[i % cols.length]}" stroke="#2b2a33" stroke-width="2"/><text transform="translate(${cx + 64*Math.cos(am)} ${cx + 64*Math.sin(am)}) rotate(${am*180/Math.PI})" text-anchor="middle" dominant-baseline="middle" font-family="Nunito" font-weight="800" font-size="10" fill="#2b2a33">${esc(lbl)}</text>`; }).join('')
+    : `<circle cx="${cx}" cy="${cx}" r="${R}" fill="#f1ead9" stroke="#2b2a33" stroke-width="2"/><text x="${cx}" y="${cx}" text-anchor="middle" font-family="Nunito" font-weight="800" font-size="12" fill="#5b5666">nada cabe no tanque</text>`;
+  return `<div class="wheel"><svg viewBox="0 0 220 220" role="img" aria-label="Roleta com ${wheelItems.length} rolês"><g class="w" id="wheelG" style="transform:rotate(${wheelRot}deg)">${seg}</g><circle cx="110" cy="110" r="16" fill="#2b2a33"/><circle cx="110" cy="110" r="5" fill="#fffdf6"/></svg><svg class="ptr" viewBox="0 0 24 30" aria-hidden="true"><path d="M12 30 2 6a10 10 0 1 1 20 0z" fill="#d9472f" stroke="#2b2a33" stroke-width="2"/></svg></div>`;
+}
+
+/* =====================================================================
+   METAS E DATAS
+   ===================================================================== */
+function vMetas(){
+  const own = S.own || 'todos';
+  const goals = DB.goals.filter(g => own === 'todos' || g.owner === own);
+  const imp = DB.dates.map(d => ({...d, nx: nextOf(d.date, d.yearly)}));
+  const withD = imp.filter(d => d.nx).sort((a,b) => a.nx - b.nx), noD = imp.filter(d => !d.nx);
+  const CC = {namoro:'#f4a6b8', niver:'#f2c14e', outro:'#b9cbf3'};
+  return `
+  <div class="head"><div><div class="kick">O que estamos construindo</div><h2 class="t">Metas e datas</h2></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn ink" data-act="goalNew">${ICON.plus}Meta</button><button class="btn line" data-act="dateNew">${ICON.plus}Data</button></div></div>
+  <div class="grid g2">
+    <section>
+      <div class="seg" style="margin-bottom:14px">${[['todos','Todas'],['ab','Do casal'],['a',DB.people.a.name],['b',DB.people.b.name]].map(([k,l]) => `<button class="${own===k?'on':''}" data-act="own" data-o="${k}">${esc(l)}</button>`).join('')}</div>
+      <div class="grid">${goals.map(g => { const f = g.target ? Math.min(100, g.saved / g.target * 100) : 0; const dl = g.due ? diffDays(TODAY, parse(g.due)) : null; return `
+        <article class="card goal"><div class="gt"><div><h3 class="t">${esc(g.title)}</h3>${g.desc ? `<p class="muted" style="font-size:14px">${esc(g.desc)}</p>` : ''}</div>${avOf(g.owner)}</div>
+          <div class="bar" style="height:14px"><i data-w="${f.toFixed(1)}" style="--c:${g.owner==='a'?'var(--pen)':g.owner==='b'?'var(--marker)':'#5c9a7c'}"></i></div>
+          <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><span class="gv num"><b>${brl(g.saved)}</b> de ${brl(g.target)} · ${Math.round(f)}%</span><span class="gv">${dl !== null ? (dl >= 0 ? 'faltam ' + dl + ' dias' : 'prazo passou') : 'sem prazo'}</span></div>
+          <div style="display:flex;gap:6px"><button class="btn ink sm" data-act="dep" data-id="${g.id}">+ guardar</button><button class="btn soft sm" data-act="goalEdit" data-id="${g.id}">Editar</button></div></article>`; }).join('')}
+        ${own === 'a' || own === 'b' || own === 'todos' ? ['a','b'].filter(w => !DB.goals.some(g => g.owner === w) && (own === 'todos' || own === w)).map(w => `<button class="card" style="border:2px dashed var(--line);text-align:left" data-act="goalNew" data-o="${w}"><b>Meta individual de ${esc(DB.people[w].name)}</b><div class="muted" style="font-size:14px">Ainda não tem. Toque para criar.</div></button>`).join('') : ''}
+      </div>
+    </section>
+    <section class="card"><div class="tape p"></div><div class="ch"><span class="kick">Contagens regressivas</span></div>
+      ${withD.map(d => { const n = diffDays(TODAY, d.nx); return `<button class="dd" style="width:100%;text-align:left" data-act="dateEdit" data-id="${d.id}"><div class="n" style="--c:${CC[d.kind]||'#f1ead9'}"><b>${n}</b><span>${n===1?'dia':'dias'}</span></div><div><b>${esc(d.title)}</b><div class="muted" style="font-size:14px">${d.nx.getDate()} de ${MESL[d.nx.getMonth()]} de ${d.nx.getFullYear()}${d.kind==='namoro' ? ' · ' + (d.nx.getFullYear() - 2024) + ' anos' : ''}</div></div></button>`; }).join('')}
+      ${noD.map(d => `<button class="dd" style="width:100%;text-align:left" data-act="dateEdit" data-id="${d.id}"><div class="n"><b>?</b><span>sem data</span></div><div><b>${esc(d.title)}</b><div style="font-size:14px;color:var(--marker);font-weight:700">Toque para colocar a data</div></div></button>`).join('')}
+    </section>
+  </div>`;
+}
+
+/* =====================================================================
+   ÁLBUM
+   ===================================================================== */
+const PATH = 'M150 720 C260 720 320 590 430 575 S580 740 680 725 S780 490 850 480 S1000 330 1090 340 S1230 520 1280 545 S1390 330 1450 300';
+function vAlbum(){
+  const dated = DB.moments.filter(m => m.date).sort((a,b) => a.date.localeCompare(b.date));
+  const undated = DB.moments.filter(m => !m.date);
+  const R = [-3, 2, -1.5, 3, -2, 1.5, -2.5];
+  const TP = ['#f2c14ed9','#9bd3c4d9','#f4a6b8d9','#b9cbf3e6'];
+  const pol = (m, i) => `<button class="pol" style="--r:${R[i % R.length]}deg" data-act="mom" data-id="${m.id}"><span class="tp" style="background:${TP[i % TP.length]}"></span><img src="${esc(imgSrc(m))}" alt="${esc(m.title)}" loading="lazy"><span class="c">${esc(m.title)}</span><span class="d">${m.date ? fmt(m.date) : 'sem data'}</span></button>`;
+  let body;
+  if (S.amode === 'mapa'){
+    body = `<div class="amapw"><div class="amap" id="amap">${mapSVG()}<div id="stks"></div></div></div>
+      <p class="muted" style="font-size:14px;margin-top:8px">Os adesivos seguem a ordem das datas. Fotos sem data ficam guardadas logo abaixo até vocês colocarem a data.</p>`;
+  } else {
+    const groups = {};
+    dated.forEach(m => (groups[mKey(m.date)] = groups[mKey(m.date)] || []).push(m));
+    body = Object.keys(groups).sort().map(k => { const [y, mm] = k.split('-').map(Number); return `<div class="mhead"><h3 class="mo">${MESL[mm-1]}</h3><span class="muted" style="font-weight:800">${y}</span></div><div class="pols">${groups[k].map(pol).join('')}</div>`; }).join('');
+  }
+  if (!DB.moments.length) body = `<div class="card" style="text-align:center;padding:36px 20px"><div class="tape p"></div><h3 class="t" style="margin-bottom:6px">O caderno está esperando as fotos</h3><p class="muted" style="max-width:460px;margin:0 auto 16px">Escolham várias fotos de uma vez. As que têm data entram sozinhas na linha do tempo; as outras ficam em "sem data" até vocês ajustarem.</p><button class="btn ink" data-act="momNew">${ICON.plus}Adicionar fotos</button></div>`;
+  return `
+  <div class="head"><div><div class="kick">A nossa história</div><h2 class="t">Álbum</h2></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><div class="seg">${[['mapa','Mapa'],['linha','Linha do tempo']].map(([k,l]) => `<button class="${S.amode===k?'on':''}" data-act="amode" data-m="${k}">${l}</button>`).join('')}</div><button class="btn ink" data-act="momNew">${ICON.plus}Momento</button></div></div>
+  ${body}
+  ${undated.length ? `<div class="mhead"><h3>Sem data ainda</h3><span class="muted" style="font-weight:800">${undated.length} fotos</span></div><div class="pols">${undated.map(pol).join('')}</div>` : ''}`;
+}
+function mapSVG(){
+  return `<svg viewBox="0 0 1600 900" data-anim aria-hidden="true">
+    <!-- lago e Ponte JK -->
+    <path d="M250 600q40-70 170-72t200 60q20 60-60 90t-210 10q-130-20-100-88z" fill="#cfe2f3" stroke="#5f86b5" stroke-width="4"/>
+    <g fill="none" stroke="#5f86b5" stroke-width="3" stroke-linecap="round"><path d="M300 620q16-8 32 0t32 0"/><path d="M470 660q16-8 32 0t32 0"/></g>
+    <g fill="none" stroke="#2b2a33" stroke-width="5" stroke-linecap="round"><path d="M330 612Q368 500 408 600M384 598Q428 470 472 590M450 592Q494 500 536 610"/><path d="M300 606h260"/></g>
+    <text x="300" y="485" font-family="Caveat" font-size="40" fill="#2b2a33">Ponte JK</text>
+    <!-- velas -->
+    <g transform="translate(610 770)"><g fill="#fffdf6" stroke="#2b2a33" stroke-width="3"><rect x="0" y="10" width="16" height="34" rx="3"/><rect x="26" y="0" width="16" height="44" rx="3"/><rect x="52" y="16" width="16" height="28" rx="3"/><rect x="78" y="6" width="16" height="38" rx="3"/></g><g fill="#f2c14e" stroke="#d9472f" stroke-width="2"><path d="M8 0q6 6 0 10q-6-4 0-10z"/><path d="M34-10q6 6 0 10q-6-4 0-10z"/><path d="M60 6q6 6 0 10q-6-4 0-10z"/><path d="M86-4q6 6 0 10q-6-4 0-10z"/></g></g>
+    <!-- circo -->
+    <g transform="translate(890 380)" stroke="#2b2a33" stroke-width="4" stroke-linejoin="round"><path d="M0 80L55 0l55 80z" fill="#f4a6b8"/><path d="M38 80L55 0l17 80z" fill="#fffdf6"/><rect x="5" y="80" width="100" height="42" fill="#d9472f"/><path d="M45 122v-24q10-12 20 0v24" fill="#2b2a33"/><path d="M55 0v-18" fill="none"/><path d="M55-18l20 6-20 6z" fill="#f2c14e"/></g>
+    <!-- Igreja Matriz de Pirenópolis -->
+    <g transform="translate(1110 170)" stroke="#2b2a33" stroke-width="4" stroke-linejoin="round"><rect x="34" y="50" width="92" height="96" fill="#fffdf6"/><path d="M34 52L80 22l46 30z" fill="#e07a4f"/><rect x="0" y="30" width="40" height="116" fill="#fffdf6"/><rect x="120" y="30" width="40" height="116" fill="#fffdf6"/><path d="M-6 32L20 6l26 26zM114 32l26-26 26 26z" fill="#e07a4f"/><path d="M68 146v-34q12-14 24 0v34" fill="#5f86b5"/><rect x="12" y="52" width="16" height="22" rx="7" fill="#5f86b5"/><rect x="132" y="52" width="16" height="22" rx="7" fill="#5f86b5"/><path d="M80 22v-16M74 12h12" fill="none"/></g>
+    <text x="1080" y="128" font-family="Caveat" font-size="40" fill="#2b2a33">Pirenópolis, 1 ano</text>
+    <!-- cachoeira: paredão, queda d'água, poço -->
+    <g transform="translate(1300 420)">
+      <path d="M0 10q20-26 60-22t80 0q28 6 32 30l-6 120H4z" fill="#b8a690" stroke="#2b2a33" stroke-width="4" stroke-linejoin="round"/>
+      <path d="M10 40q30 10 50 0M100 60q30 10 60-4M20 100q20 8 40 0" fill="none" stroke="#8c7b66" stroke-width="3" stroke-linecap="round"/>
+      <path d="M0 6q14-18 34-14q10-20 34-10q18-14 40-4q22-10 44 6q20-2 28 16" fill="#a9cf86" stroke="#2b2a33" stroke-width="4" stroke-linejoin="round"/>
+      <path d="M62 2h46v150H62z" fill="#e8f3fb" stroke="#2b2a33" stroke-width="4"/>
+      <g fill="none" stroke="#8fb6dc" stroke-width="4" stroke-linecap="round" stroke-dasharray="14 12"><path d="M72 8v140"><animate attributeName="stroke-dashoffset" from="0" to="-52" dur="1.2s" repeatCount="indefinite"/></path><path d="M85 8v140"><animate attributeName="stroke-dashoffset" from="-10" to="-62" dur="1s" repeatCount="indefinite"/></path><path d="M98 8v140"><animate attributeName="stroke-dashoffset" from="-20" to="-72" dur="1.3s" repeatCount="indefinite"/></path></g>
+      <ellipse cx="85" cy="168" rx="92" ry="26" fill="#cfe2f3" stroke="#2b2a33" stroke-width="4"/>
+      <g fill="#fffdf6" stroke="#8fb6dc" stroke-width="2"><circle cx="66" cy="152" r="9"/><circle cx="86" cy="148" r="11"/><circle cx="106" cy="153" r="8"/></g>
+      <path d="M30 172q20-8 40 0M110 176q20-8 40 0" fill="none" stroke="#5f86b5" stroke-width="3" stroke-linecap="round"/>
+    </g>
+    <text x="1290" y="635" font-family="Caveat" font-size="36" fill="#2b2a33">a cachoeira</text>
+    <!-- caminho desenhado -->
+    <path id="routeP" d="${PATH}" fill="none" stroke="#2f55c8" stroke-width="7" stroke-linecap="round" stroke-dasharray="16 14"/>
+    <path d="M1450 300 S1525 175 1545 130" fill="none" stroke="#2f55c8" stroke-opacity=".4" stroke-width="5" stroke-dasharray="6 14" stroke-linecap="round"/>
+    <text x="1440" y="104" font-family="Caveat" font-size="36" fill="#5b5666">próximo…</text>
+    <g transform="translate(1478 150)">${HIM('stand', 46).replace('<svg ','<svg x="0" y="0" ')}</g><g transform="translate(1520 152)">${HER('stand', 46).replace('<svg ','<svg x="0" y="0" ')}</g>
+    <g><g transform="translate(-40 -24)">${GOL(80).replace('<svg ','<svg x="0" y="0" ')}</g><animateMotion dur="26s" repeatCount="indefinite" path="${PATH}"/></g>
+  </svg>`;
+}
+function placeStickers(){
+  const p = document.getElementById('routeP'), box = document.getElementById('stks');
+  if (!p || !box) return;
+  const dated = DB.moments.filter(m => m.date).sort((a,b) => a.date.localeCompare(b.date));
+  const L = p.getTotalLength(), n = dated.length, C = ['#f4a6b8','#9bd3c4','#f2c14e','#b9cbf3','#a9cf86','#ffbf96','#d6c4f2'], R = [-6,4,-3,5,-4,3,-5];
+  box.innerHTML = dated.map((m, i) => { const pt = p.getPointAtLength(L * (n === 1 ? .5 : i / (n - 1))); return `<button class="stk" style="left:${(pt.x/16).toFixed(2)}%;top:${(pt.y/9).toFixed(2)}%;--c:${C[i % C.length]};--r:${R[i % R.length]}deg" data-act="mom" data-id="${m.id}" aria-label="${esc(m.title)}, ${fmt(m.date)}">${i + 1}</button>`; }).join('') +
+    '';
+}
+
+/* =====================================================================
+   AJUSTES
+   ===================================================================== */
+function vAjustes(){
+  return `
+  <div class="head"><div><div class="kick">Do jeito de vocês</div><h2 class="t">Ajustes</h2></div></div>
+  <div class="grid g2">
+    ${LIVE && ME ? `<section class="card"><div class="tape l"></div><div class="ch"><span class="kick">Conta</span><button class="btn soft sm" data-act="logout">Sair</button></div>
+      <p style="margin-bottom:8px">Entrou como <b>${esc(ME.email)}</b> (${esc(nameOf(S.me))}).</p>
+      ${COUPLE ? `<p class="muted" style="font-size:14px">Código do casal, para a outra pessoa entrar:</p><div class="big" style="letter-spacing:.12em;margin:6px 0">${esc(COUPLE.invite_code)}</div>` : ''}
+    </section>` : ''}
+    <form class="card" data-form="people"><div class="ch"><span class="kick">Vocês</span></div>
+      <div class="f2"><div class="fld"><label>Nome 1</label><input name="a" value="${esc(DB.people.a.name)}"></div><div class="fld"><label>Aniversário</label><input type="date" name="ab" value="${esc(DB.people.a.bday)}"></div></div>
+      <div class="f2"><div class="fld"><label>Nome 2</label><input name="b" value="${esc(DB.people.b.name)}"></div><div class="fld"><label>Aniversário</label><input type="date" name="bb" value="${esc(DB.people.b.bday)}"></div></div>
+      <button class="btn ink">Salvar</button></form>
+    <form class="card" data-form="car"><div class="ch"><span class="kick">Carro e combustível</span></div>
+      <div class="f2"><div class="fld"><label>Carro</label><input name="model" value="${esc(DB.car.model)}"></div><div class="fld"><label>Combustível que usam</label><select name="ft"><option value="gasolina" ${DB.car.fuelType === 'gasolina' ? 'selected' : ''}>Gasolina</option><option value="etanol" ${DB.car.fuelType === 'etanol' ? 'selected' : ''}>Etanol</option></select></div></div>
+      <div class="f2"><div class="fld"><label>Gasolina (R$/l)</label><input name="gas" inputmode="decimal" value="${numTxt(DB.car.gas)}"></div><div class="fld"><label>Etanol (R$/l)</label><input name="eth" inputmode="decimal" value="${numTxt(DB.car.eth)}"></div></div>
+      <div class="f2"><div class="fld"><label>Gasolina: cidade (km/l)</label><input name="gc" inputmode="decimal" value="${numTxt(DB.car.gasCity)}"></div><div class="fld"><label>Gasolina: estrada (km/l)</label><input name="gr" inputmode="decimal" value="${numTxt(DB.car.gasRoad)}"></div></div>
+      <div class="f2"><div class="fld"><label>Etanol: cidade (km/l)</label><input name="ec" inputmode="decimal" value="${numTxt(DB.car.ethCity)}"></div><div class="fld"><label>Etanol: estrada (km/l)</label><input name="er" inputmode="decimal" value="${numTxt(DB.car.ethRoad)}"></div></div>
+      <div class="fld"><label>Rodado no mês (km)</label><input name="km" inputmode="decimal" value="${numTxt(DB.car.kmMonth)}"><span class="hint">Use os números do painel do Gol: eles valem mais que a média de fábrica.</span></div>
+      <button class="btn ink">Salvar</button></form>
+    <form class="card" data-form="fund"><div class="ch"><span class="kick">Caixa do casal</span></div>
+      <p class="muted" style="font-size:14px;margin-bottom:10px">Todo mês, no mesmo dia, cada um deposita o mesmo valor. A soma é o tanque do mês.</p>
+      <div class="f2"><div class="fld"><label>Dia do depósito</label><input name="day" type="number" min="1" max="31" value="${DB.fund.day}"></div><div class="fld"><label>Valor de cada um (R$)</label><input name="each" inputmode="decimal" value="${numTxt(DB.fund.each)}"></div></div>
+      <p style="font-size:14px;margin-bottom:12px">Tanque do mês: <b>${brl(DB.fund.each * 2)}</b></p>
+      <button class="btn ink">Salvar</button></form>
+    <section class="card"><div class="ch"><span class="kick">Backup</span></div>
+      <p class="muted" style="font-size:14px;margin-bottom:10px">Copie tudo o que foi cadastrado. Quando o Supabase estiver ligado, eu importo para a conta de vocês.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn ink" data-act="copyBk">${LIVE ? 'Baixar backup' : 'Copiar backup'}</button><button class="btn line" data-act="pasteBk">Importar backup</button>${LIVE ? '' : '<button class="btn soft" data-act="reset">Recomeçar com exemplos</button>'}</div>
+    </section>
+    <section class="card"><div class="ch"><span class="kick">Mínimos do mês</span></div>
+      ${DB.mins.map(m => `<div class="row"><span class="dot" style="--c:${AGCAT[m.cat].c}"></span><div class="main"><div class="tt">${esc(m.label)}</div><div class="st">${m.per === 'semana' ? m.n + '× por semana' : m.per === 'fds' ? 'todo fim de semana' : m.n + '× no mês'}</div></div></div>`).join('')}
+      <p class="muted" style="font-size:13px;margin-top:8px">Na versão final, cada um ajusta os seus mínimos aqui.</p>
+    </section>
+  </div>`;
+}
+
+/* =====================================================================
+   FOLHAS (modais)
+   ===================================================================== */
+function sheet(title, html){
+  $('#modal').innerHTML = `<div class="back" data-act="bk"><div class="panel" role="dialog" aria-modal="true" aria-label="${esc(title)}"><div class="grab"></div><div class="ph"><h2>${esc(title)}</h2><button class="x" data-act="close" aria-label="Fechar">${ICON.x}</button></div>${html}</div></div>`;
+  requestAnimationFrame(() => requestAnimationFrame(() => $('#modal .back')?.classList.add('open')));
+  document.body.style.overflow = 'hidden';
+}
+function closeSheet(){ const b = $('#modal .back'); if (!b) return; b.classList.remove('open'); document.body.style.overflow = ''; setTimeout(() => { if (!b.classList.contains('open')) b.remove(); if (pendingRender && !$('#modal .back')){ pendingRender = false; render(); } }, 180); }
+const opt = (obj, sel) => Object.entries(obj).map(([k,v]) => `<option value="${k}" ${sel===k?'selected':''}>${v.l}</option>`).join('');
+const paySel = sel => `<div class="seg" data-seg="pay">${[['ab','Caixa do casal'],['a',DB.people.a.name],['b',DB.people.b.name]].map(([k,l]) => `<button type="button" class="${sel===k?'on':''}" data-v="${k}">${esc(l)}</button>`).join('')}</div><input type="hidden" name="pay" value="${sel}">`;
+const PAYF = sel => `<div class="fld"><label>Quem paga</label>${paySel(sel)}<span class="hint">Se um de vocês pagar sozinho, o gasto fica registrado mas não sai do caixa do casal.</span></div>`;
+const whoSel = sel => `<div class="seg" data-seg="who">${[['ab','Os dois'],['a',DB.people.a.name],['b',DB.people.b.name]].map(([k,l]) => `<button type="button" class="${sel===k?'on':''}" data-v="${k}">${esc(l)}</button>`).join('')}</div><input type="hidden" name="who" value="${sel}">`;
+
+function sEvent(id, preset = {}){
+  const e = id ? DB.agenda.find(x => x.id === id) : {title:'', date:preset.date || tStr, time:'', cat:preset.cat || 'compromisso', who:'ab', cost:0, place:'', done:false, ...preset};
+  sheet(id ? 'Compromisso' : 'Novo compromisso', `<form data-form="event" data-id="${id||''}">
+    <div class="fld"><label>O quê</label><input name="title" required value="${esc(e.title)}" placeholder="Ex.: Treino juntos"></div>
+    <div class="f2"><div class="fld"><label>Dia</label><input type="date" name="date" required value="${e.date}"></div><div class="fld"><label>Hora</label><input type="time" name="time" value="${e.time||''}"></div></div>
+    <div class="f2"><div class="fld"><label>Tipo</label><select name="cat">${opt(AGCAT, e.cat)}</select></div><div class="fld"><label>Gasto previsto (R$)</label><input name="cost" inputmode="decimal" value="${e.cost?numTxt(e.cost):''}" placeholder="0"></div></div>
+    <div class="fld"><label>Local</label><input name="place" value="${esc(e.place||'')}"></div>
+    <div class="fld"><label>Quem vai</label>${whoSel(e.who)}</div>
+    ${PAYF(e.pay || 'ab')}
+    ${id ? `<label class="row" style="cursor:pointer"><input type="checkbox" name="done" ${e.done?'checked':''} style="width:22px;height:22px"><b>Já aconteceu</b><span class="st">(entra como gasto e conta nos mínimos)</span></label>` : ''}
+    <div class="acts2">${id ? `<button type="button" class="btn soft" data-act="evDel" data-id="${id}">Apagar</button>` : ''}<button class="btn ink">Salvar</button></div></form>`);
+}
+function sRole(id, preset = {}){
+  const r = id ? DB.roles.find(x => x.id === id) : {name:'', cat:'gratis', place:'', time:'', km:0, road:false, base:0, extras:0, note:'', ...preset};
+  sheet(id ? 'Editar rolê' : 'Novo rolê', `<form data-form="role" data-id="${id||''}">
+    <div class="fld"><label>Nome</label><input name="name" required value="${esc(r.name)}" placeholder="Ex.: Biblioteca diferente"></div>
+    <div class="f2"><div class="fld"><label>Categoria</label><select name="cat">${opt(CATS, r.cat)}</select></div><div class="fld"><label>Horário bom</label><input type="time" name="time" value="${r.time||''}"></div></div>
+    <div class="fld"><label>Local</label><input name="place" value="${esc(r.place||'')}"></div>
+    <div class="f3"><div class="fld"><label>Ida e volta (km)</label><input name="km" inputmode="decimal" value="${r.km?numTxt(r.km):''}"></div><div class="fld"><label>Entrada (R$)</label><input name="base" inputmode="decimal" value="${r.base?numTxt(r.base):''}"></div><div class="fld"><label>Extras (R$)</label><input name="extras" inputmode="decimal" value="${r.extras?numTxt(r.extras):''}"></div></div>
+    <label class="row" style="cursor:pointer"><input type="checkbox" name="road" ${r.road?'checked':''} style="width:22px;height:22px"><span>Viagem de estrada (usa o consumo de estrada)</span></label>
+    <div class="fld"><label>Anotações</label><input name="note" value="${esc(r.note||'')}" placeholder="O que levar, onde comprar, etc."></div>
+    <div class="acts2">${id ? `<button type="button" class="btn soft" data-act="roleDel" data-id="${id}">Apagar</button>` : ''}<button class="btn ink">Salvar</button></div></form>`);
+}
+function sPrice(id){
+  const r = DB.roles.find(x => x.id === id);
+  sheet('Atualizar preço', `<p class="muted" style="margin:-6px 0 14px">${esc(r.name)} · pesquisou valores novos? Atualize aqui.</p><form data-form="price" data-id="${id}">
+    <div class="f2"><div class="fld"><label>Entrada / ingresso (R$)</label><input name="base" inputmode="decimal" value="${numTxt(r.base)}"></div><div class="fld"><label>Extras (R$)</label><input name="extras" inputmode="decimal" value="${numTxt(r.extras)}"></div></div>
+    <div class="fld"><label>Onde viu o preço</label><input name="note" value="${esc(r.note||'')}" placeholder="Site, Instagram, ligação…"></div>
+    <div class="acts2"><button class="btn ink">Salvar com a data de hoje</button></div></form>`);
+}
+function sPlan(id){
+  const r = DB.roles.find(x => x.id === id), sat = addDays(TODAY, ((6 - TODAY.getDay() + 7) % 7) || 7);
+  sheet('Programar rolê', `<p class="muted" style="margin:-6px 0 14px">${esc(r.name)} · estimativa ${brl(totOf(r))}</p><form data-form="plan" data-id="${id}">
+    <div class="f2"><div class="fld"><label>Dia</label><input type="date" name="date" value="${ymd(sat)}" required></div><div class="fld"><label>Hora</label><input type="time" name="time" value="${r.time||''}"></div></div>
+    <div class="fld"><label>Quem vai</label>${whoSel('ab')}</div>
+    ${PAYF('ab')}
+    <div class="acts2"><button class="btn ink">Colocar na agenda</button></div></form>`);
+}
+function sGoal(id, owner){
+  const g = id ? DB.goals.find(x => x.id === id) : {title:'', desc:'', owner:owner||'ab', target:'', saved:0, due:''};
+  sheet(id ? 'Editar meta' : 'Nova meta', `<form data-form="goal" data-id="${id||''}">
+    <div class="fld"><label>Meta</label><input name="title" required value="${esc(g.title)}" placeholder="Ex.: Viagem de fim de ano"></div>
+    <div class="fld"><label>Descrição</label><input name="desc" value="${esc(g.desc||'')}"></div>
+    <div class="fld"><label>De quem</label>${whoSel(g.owner).replace('name="who"','name="owner"')}</div>
+    <div class="f3"><div class="fld"><label>Valor (R$)</label><input name="target" inputmode="decimal" value="${g.target?numTxt(g.target):''}"></div><div class="fld"><label>Já tem (R$)</label><input name="saved" inputmode="decimal" value="${numTxt(g.saved)}"></div><div class="fld"><label>Data prevista</label><input type="date" name="due" value="${g.due||''}"></div></div>
+    <div class="acts2">${id ? `<button type="button" class="btn soft" data-act="goalDel" data-id="${id}">Apagar</button>` : ''}<button class="btn ink">Salvar</button></div></form>`);
+}
+function sDate(id){
+  const d = id ? DB.dates.find(x => x.id === id) : {title:'', date:'', yearly:true, kind:'outro'};
+  sheet(id ? 'Data importante' : 'Nova data', `<form data-form="date" data-id="${id||''}">
+    <div class="fld"><label>O quê</label><input name="title" required value="${esc(d.title)}" placeholder="Ex.: Aniversário da mãe"></div>
+    <div class="f2"><div class="fld"><label>Data</label><input type="date" name="date" value="${d.date||''}"></div><div class="fld"><label>Tipo</label><select name="kind"><option value="niver" ${d.kind==='niver'?'selected':''}>Aniversário</option><option value="namoro" ${d.kind==='namoro'?'selected':''}>Nosso</option><option value="outro" ${d.kind==='outro'?'selected':''}>Outra</option></select></div></div>
+    <label class="row" style="cursor:pointer"><input type="checkbox" name="yearly" ${d.yearly?'checked':''} style="width:22px;height:22px"><span>Repete todo ano</span></label>
+    <div class="acts2">${id ? `<button type="button" class="btn soft" data-act="dateDel" data-id="${id}">Apagar</button>` : ''}<button class="btn ink">Salvar</button></div></form>`);
+}
+const SUG = [m => `${m.title}${m.place ? ', em ' + m.place : ''}. Um dia para guardar.`, m => `Nós dois${m.date ? ' em ' + fmt(m.date) : ''}: ${m.title.toLowerCase()}.`, m => `${m.title}. A gente rindo de tudo, como sempre.`, m => `Mais uma página do caderno: ${m.title.toLowerCase()}.`];
+function sMoment(id){
+  const m = id ? DB.moments.find(x => x.id === id) : {title:'', caption:'', date:'', place:'', img:''};
+  sheet(id ? m.title : 'Novo momento', `<form data-form="mom" data-id="${id||''}">
+    ${m.img ? `<img src="${esc(imgSrc(m))}" alt=""" style="width:100%;max-height:340px;object-fit:cover;border-radius:12px;margin-bottom:12px">` : ''}
+    ${!id ? `<div class="fld"><label>Fotos</label><input type="file" accept="image/*" name="file" multiple><span class="hint">Pode escolher várias de uma vez. Quando a foto guarda a data em que foi tirada, ela entra sozinha.${LIVE ? '' : ' Na prévia as fotos ficam só neste aparelho.'}</span></div>` : ''}
+    <div class="fld"><label>Título</label><input name="title" required value="${esc(m.title)}"></div>
+    <div class="f2"><div class="fld"><label>Data</label><input type="date" name="date" value="${m.date||''}"></div><div class="fld"><label>Lugar</label><input name="place" value="${esc(m.place||'')}"></div></div>
+    <div class="fld"><label>Legenda</label><textarea name="caption">${esc(m.caption||'')}</textarea><span class="hint">Escreva do jeito de vocês, ou toque em sugerir.</span></div>
+    <div style="display:flex;gap:6px;margin:-4px 0 12px"><button type="button" class="btn soft sm" data-act="sug">Sugerir legenda</button><button type="button" class="btn soft sm" data-act="clrCap">Limpar legenda</button></div>
+    <div class="acts2">${id ? `<button type="button" class="btn soft" data-act="momDel" data-id="${id}">Apagar</button>` : ''}<button class="btn ink">Salvar</button></div></form>`);
+}
+
+/* =====================================================================
+   AÇÕES
+   ===================================================================== */
+function toast(t){ const el = $('#toast'); el.textContent = t; el.classList.add('show'); clearTimeout(el._h); el._h = setTimeout(() => el.classList.remove('show'), 2300); }
+const feed = t => { DB.feed.unshift({t, d:tStr}); DB.feed = DB.feed.slice(0, 30); };
+function calcPrefill(changed){
+  const car = $('#cCar').value, ft = $('#cFt').value, road = $('#cRoad').value === 'estrada';
+  if (car === 'gol') $('#cKml').value = numTxt(kmlFor(ft, road));
+  else if (changed === 'cCar'){ $('#cKml').value = ''; $('#cKml').placeholder = 'consumo do outro carro'; $('#cKml').focus(); }
+  if (changed !== 'cRoad') $('#cFuel').value = numTxt(fuelPrice(ft));
+}
+function calcUpdate(){
+  if (!$('#cTot')) return;
+  const km = num($('#cKm').value), fu = num($('#cFuel').value), kl = num($('#cKml').value), ex = num($('#cExtra').value), ft = $('#cFt').value;
+  if (!kl){ $('#cLit').textContent = 'Digite quantos km o carro faz por litro'; $('#cTot').textContent = brl2(ex); return; }
+  const lit = km / kl, tot = lit * fu + ex;
+  $('#cLit').textContent = `${numTxt(lit.toFixed(1))} litros de ${ft} · ${brl2(lit * fu)}`;
+  $('#cTot').textContent = brl2(tot);
+}
+let sugI = 0;
+const A = {
+  nav: el => { S.view = el.dataset.v; lsSet('nos_view', S.view); render(); scrollTo({top:0}); },
+  me: el => { S.me = el.dataset.w; lsSet('nos_me', S.me); chrome(); toast('Usando como ' + nameOf(S.me)); },
+  close: () => closeSheet(),
+  bk: (el, ev) => { if (ev.target === el) closeSheet(); },
+  wk: el => { const d = +el.dataset.d; S.wk = d === 0 ? 0 : S.wk + d; render(); },
+  ev: el => sEvent(el.dataset.id),
+  evNew: el => sEvent(null, el.dataset.date ? {date:el.dataset.date} : {}),
+  evDel: el => { DB.agenda = DB.agenda.filter(e => e.id !== el.dataset.id); save(); closeSheet(); render(); toast('Apagado'); },
+  cat: el => { S.cat = el.dataset.c; wheelRot = 0; render(); },
+  roleNew: () => sRole(null), roleEdit: el => sRole(el.dataset.id),
+  roleDel: el => { DB.roles = DB.roles.filter(r => r.id !== el.dataset.id); save(); closeSheet(); render(); },
+  price: el => sPrice(el.dataset.id), plan: el => sPlan(el.dataset.id),
+  roleta: () => { S.view = 'roles'; render(); setTimeout(() => A.spin(), 400); },
+  spin: () => {
+    if (!wheelItems.length){ $('#spinRes').textContent = 'Nada cabe no tanque agora'; return; }
+    const i = Math.floor(Math.random() * wheelItems.length), n = wheelItems.length, segA = 360 / n;
+    const target = 360 - (i * segA + segA / 2);
+    wheelRot = wheelRot - (wheelRot % 360) + 360 * 5 + target;
+    const g = $('#wheelG'); g.style.transform = `rotate(${wheelRot}deg)`;
+    $('#spinRes').textContent = ''; $('#spinAct').innerHTML = ''; $('#spinBtn').disabled = true;
+    setTimeout(() => { const r = wheelItems[i]; $('#spinRes').textContent = r.name + ' · ' + (totOf(r) ? brl(totOf(r)) : 'grátis'); $('#spinAct').innerHTML = `<button class="btn ink sm" data-act="plan" data-id="${r.id}">Programar</button>`; $('#spinBtn').disabled = false; }, reduce ? 50 : 3500);
+  },
+  calcSave: () => {
+    const dest = $('#cDest').value.trim() || 'Passeio', road = $('#cRoad').value === 'estrada', km = num($('#cKm').value), ex = num($('#cExtra').value);
+    if ($('#cCar').value === 'outro' || $('#cFt').value !== DB.car.fuelType){ const kl = num($('#cKml').value), fu = kl > 0 ? km / kl * num($('#cFuel').value) : 0; sRole(null, {name:dest, place:dest, km:0, extras:Math.round((ex + fu) * 100) / 100, road, cat:'arlivre', note:`Inclui ${brl2(fu)} de ${$('#cFt').value}${$('#cCar').value === 'outro' ? ' (outro carro, ' + numTxt(kl) + ' km/l)' : ''}`}); }
+    else sRole(null, {name:dest, place:dest, km, extras:ex, road, cat:'arlivre'});
+  },
+  goalNew: el => sGoal(null, el.dataset.o), goalEdit: el => sGoal(el.dataset.id),
+  goalDel: el => { DB.goals = DB.goals.filter(g => g.id !== el.dataset.id); save(); closeSheet(); render(); },
+  dep: el => { const g = DB.goals.find(x => x.id === el.dataset.id); sheet('Guardar na meta', `<p class="muted" style="margin:-6px 0 12px">${esc(g.title)}</p><form data-form="dep" data-id="${g.id}"><div class="fld"><label>Quanto (R$)</label><input name="v" inputmode="decimal" required></div><div class="acts2"><button class="btn ink">Guardar</button></div></form>`); },
+  own: el => { S.own = el.dataset.o; render(); },
+  dateNew: () => sDate(null), dateEdit: el => sDate(el.dataset.id),
+  dateDel: el => { DB.dates = DB.dates.filter(d => d.id !== el.dataset.id); save(); closeSheet(); render(); },
+  entry: () => sheet('Lançar um gasto ou entrada', `<form data-form="entry"><div class="fld"><label>Descrição</label><input name="t" required placeholder="Ex.: Mercado, presente, combustível"></div><div class="f3"><div class="fld"><label>Valor (R$)</label><input name="v" inputmode="decimal" required></div><div class="fld"><label>Tipo</label><select name="k"><option value="out">Gasto</option><option value="in">Entrada no caixa</option></select></div><div class="fld"><label>Dia</label><input type="date" name="d" value="${tStr}"></div></div>${PAYF('ab')}<div class="acts2"><button class="btn ink">Lançar</button></div></form>`),
+  depFund: el => { const w = el.dataset.w; DB.account.entries.push({id:uid(), d:tStr, t:'Depósito ' + (w === 'a' ? 'do ' : 'da ') + DB.people[w].name, v:+DB.fund.each, by:w, pay:'ab', kind:'dep'}); feed(DB.people[w].name + ' depositou no caixa'); save(); render(); toast('Depósito registrado'); },
+  amode: el => { S.amode = el.dataset.m; render(); },
+  mom: el => sMoment(el.dataset.id), momNew: () => sMoment(null),
+  momDel: el => { const m = DB.moments.find(x => x.id === el.dataset.id); if (LIVE && m?.img?.startsWith('sb:')) sb.storage.from('casal-fotos').remove([m.img.slice(3)]); DB.moments = DB.moments.filter(x => x.id !== el.dataset.id); save(); closeSheet(); render(); },
+  sug: el => { const f = el.closest('form'); const m = {title:f.title.value || 'Nosso momento', place:f.place.value, date:f.date.value}; f.caption.value = SUG[sugI++ % SUG.length](m); },
+  clrCap: el => { el.closest('form').caption.value = ''; },
+  copyBk: async () => {
+    if (!LIVE){
+      const out = JSON.stringify({...DB, moments: DB.moments.filter(m => !m.img || m.img.startsWith('data:'))});
+      try { await navigator.clipboard.writeText(out); toast('Backup copiado. No site, use Importar backup e cole.'); }
+      catch { sheet('Backup', `<p class="muted" style="margin-bottom:8px">Selecione tudo e copie:</p><textarea style="width:100%;height:220px;font-size:12px">${esc(out)}</textarea>`); }
+      return;
+    }
+    const out = JSON.parse(JSON.stringify(DB));
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(out)], {type:'application/json'})); a.download = `nos-backup-${tStr}.json`; document.body.appendChild(a); a.click(); a.remove();
+    toast('Backup baixado');
+  },
+  pasteBk: () => sheet('Importar backup', `<form data-form="bk"><div class="fld"><label>Arquivo do backup</label><input type="file" name="file" accept=".json,application/json"></div><div class="fld"><label>Ou cole o texto</label><textarea name="j" style="min-height:120px"></textarea></div>${LIVE ? '<p class="muted" style="font-size:14px;margin-bottom:10px">Isto troca os dados do caderno de vocês pelos do backup, para os dois.</p>' : ''}<div class="acts2"><button class="btn ink">Importar</button></div></form>`),
+  logout: async () => { await sb.auth.signOut(); location.reload(); },
+  reset: () => sheet('Recomeçar com exemplos?', `<p style="margin:-6px 0 16px">Tudo o que foi cadastrado neste navegador volta para os dados de exemplo.</p><div class="acts2"><button class="btn soft" data-act="close">Cancelar</button><button class="btn red" data-act="resetGo">Recomeçar</button></div>`),
+  resetGo: () => { DB = seed(); save(); closeSheet(); render(); toast('Pronto'); },
+};
+document.addEventListener('click', ev => {
+  const sg = ev.target.closest('[data-seg] button');
+  if (sg){ const w = sg.parentElement; w.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === sg)); w.nextElementSibling.value = sg.dataset.v; return; }
+  if (ev.target.closest('#bellBtn')){ togglePop(); return; }
+  if (!ev.target.closest('.pop')) $('.pop')?.remove();
+  const el = ev.target.closest('[data-act]'); if (!el) return;
+  const f = A[el.dataset.act]; if (!f) return;
+  if (el.dataset.act === 'bk' && ev.target !== el) return;
+  ev.preventDefault(); f(el, ev);
+});
+document.addEventListener('input', ev => { if (ev.target.closest('#calc')) calcUpdate(); });
+document.addEventListener('change', ev => { if (!ev.target.closest('#calc')) return; if (['cCar','cFt','cRoad'].includes(ev.target.id)) calcPrefill(ev.target.id); calcUpdate(); });
+function togglePop(){
+  if ($('.pop')){ $('.pop').remove(); return; }
+  const soon = DB.agenda.filter(e => !e.done && e.date >= tStr && diffDays(TODAY, parse(e.date)) <= 7).sort((a,b) => (a.date+a.time).localeCompare(b.date+b.time));
+  const d = document.createElement('div'); d.className = 'pop';
+  d.innerHTML = `<h3 class="t" style="margin-bottom:6px">Avisos</h3>${soon.map(e => { const n = diffDays(TODAY, parse(e.date)); return `<button class="row" style="width:100%;text-align:left" data-act="ev" data-id="${e.id}"><span class="tag" style="--c:${n<=1?'#f4a6b8':'#f1ead9'}">${n===0?'hoje':n===1?'amanhã':'em '+n+' dias'}</span><div class="main"><div class="tt">${esc(e.title)}</div><div class="st">${e.time||''} ${esc(nameOf(e.by||'ab'))} programou</div></div></button>`; }).join('') || '<div class="empty">Nada nos próximos 7 dias.</div>'}${DB.feed.slice(0,3).map(f => `<div class="st" style="padding:6px 4px;color:var(--ink2);font-size:13px">• ${esc(f.t)}</div>`).join('')}`;
+  document.body.appendChild(d);
+}
+async function fileToData(file){
+  return new Promise((res, rej) => { const img = new Image(), u = URL.createObjectURL(file); img.onload = () => { const s = Math.min(1, 1000 / Math.max(img.width, img.height)); const c = document.createElement('canvas'); c.width = img.width * s; c.height = img.height * s; c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(u); res(c.toDataURL('image/jpeg', .72)); }; img.onerror = rej; img.src = u; });
+}
+document.addEventListener('submit', async ev => {
+  const f = ev.target, k = f.dataset.form; if (!k) return; ev.preventDefault();
+  const id = f.dataset.id || null;
+  if (k === 'event'){
+    const row = {title:f.title.value.trim(), date:f.date.value, time:f.time.value, cat:f.cat.value, cost:num(f.cost.value), place:f.place.value.trim(), who:f.who.value, pay:f.pay.value, done:f.done ? f.done.checked : false};
+    if (id) Object.assign(DB.agenda.find(e => e.id === id), row); else { DB.agenda.push({id:uid(), by:S.me, ...row}); feed(nameOf(S.me) + ' programou ' + row.title); }
+    save(); closeSheet(); render(); toast(id ? 'Salvo' : 'Na agenda');
+  }
+  if (k === 'role'){
+    const row = {name:f.name.value.trim(), cat:f.cat.value, time:f.time.value, place:f.place.value.trim(), km:num(f.km.value), base:num(f.base.value), extras:num(f.extras.value), road:f.road.checked, note:f.note.value.trim()};
+    if (id) Object.assign(DB.roles.find(r => r.id === id), row); else DB.roles.unshift({id:uid(), upd:tStr, ...row});
+    save(); closeSheet(); S.view = 'roles'; render(); toast('Rolê salvo');
+  }
+  if (k === 'price'){ Object.assign(DB.roles.find(r => r.id === id), {base:num(f.base.value), extras:num(f.extras.value), note:f.note.value.trim(), upd:tStr}); save(); closeSheet(); render(); toast('Preço atualizado'); }
+  if (k === 'plan'){
+    const r = DB.roles.find(x => x.id === id);
+    DB.agenda.push({id:uid(), title:r.name, date:f.date.value, time:f.time.value, cat:r.priv ? 'noite' : CAT2AG[r.cat], cost:Math.round(totOf(r) * 100) / 100, place:r.place, who:f.who.value, pay:f.pay.value, done:false, by:S.me});
+    feed(nameOf(S.me) + ' programou ' + r.name); save(); closeSheet(); render(); toast('Programado para ' + fmtS(f.date.value));
+  }
+  if (k === 'goal'){
+    const row = {title:f.title.value.trim(), desc:f.desc.value.trim(), owner:f.owner.value, target:num(f.target.value), saved:num(f.saved.value), due:f.due.value};
+    if (id) Object.assign(DB.goals.find(g => g.id === id), row); else DB.goals.push({id:uid(), ...row});
+    save(); closeSheet(); render();
+  }
+  if (k === 'dep'){ const g = DB.goals.find(x => x.id === id); g.saved = +g.saved + num(f.v.value); save(); closeSheet(); render(); toast('Guardado'); }
+  if (k === 'date'){
+    const row = {title:f.title.value.trim(), date:f.date.value, kind:f.kind.value, yearly:f.yearly.checked};
+    if (id) Object.assign(DB.dates.find(d => d.id === id), row); else DB.dates.push({id:uid(), ...row});
+    save(); closeSheet(); render();
+  }
+  if (k === 'entry'){ const out = f.k.value === 'out', pay = out ? f.pay.value : 'ab'; DB.account.entries.push({id:uid(), d:f.d.value || tStr, t:f.t.value.trim(), v:num(f.v.value) * (out ? -1 : 1), by:pay !== 'ab' ? pay : S.me, pay, kind:out ? 'gasto' : 'entrada'}); save(); closeSheet(); render(); toast(pay === 'ab' ? 'Lançado no caixa' : 'Registrado, fora do caixa'); }
+  if (k === 'mom'){
+    const row = {title:f.title.value.trim(), date:f.date.value, place:f.place.value.trim(), caption:f.caption.value};
+    if (id) Object.assign(DB.moments.find(m => m.id === id), row);
+    else {
+      const files = [...(f.file?.files || [])];
+      if (!files.length) DB.moments.push({id:uid(), img:'', ...row});
+      const btn = f.querySelector('button.ink'); if (btn){ btn.disabled = true; btn.textContent = 'Enviando…'; }
+      let n = 0;
+      for (const file of files){
+        try { const dt = await exifDate(file); const img = await storeImage(file); DB.moments.push({id:uid(), img, ...row, date:row.date || dt}); n++; if (btn) btn.textContent = `Enviando ${n}/${files.length}…`; }
+        catch { toast('Não consegui enviar uma das fotos'); }
+      }
+    }
+    save(); closeSheet(); render(); toast('Momento salvo');
+  }
+  if (k === 'auth') return doAuth(f);
+  if (k === 'mfa') return doMfa(f);
+  if (k === 'couple') return doCouple(f);
+  if (k === 'people'){
+    DB.people.a.name = f.a.value.trim() || 'Davi'; DB.people.b.name = f.b.value.trim() || 'Bárbara'; DB.people.a.bday = f.ab.value; DB.people.b.bday = f.bb.value;
+    DB.dates.forEach(d => { if (d.kind === 'niver' && d.person){ const p = DB.people[d.person]; d.title = 'Aniversário ' + (d.person === 'a' ? 'do ' : 'da ') + p.name; if (p.bday) d.date = p.bday; } });
+    save(); render(); toast('Salvo');
+  }
+  if (k === 'car'){ Object.assign(DB.car, {model:f.model.value.trim() || 'Gol 2021', fuelType:f.ft.value, gas:num(f.gas.value), eth:num(f.eth.value), gasCity:num(f.gc.value), gasRoad:num(f.gr.value), ethCity:num(f.ec.value), ethRoad:num(f.er.value), kmMonth:num(f.km.value)}); save(); render(); toast('Salvo'); }
+  if (k === 'fund'){ DB.fund = {day:Math.max(1, Math.min(31, Math.round(num(f.day.value)) || 5)), each:num(f.each.value)}; save(); render(); toast('Caixa atualizado'); }
+  if (k === 'bk'){
+    let j; try { const txt = f.file.files[0] ? await f.file.files[0].text() : f.j.value; j = JSON.parse(txt); if (!j.agenda || !j.roles) throw 0; } catch { toast('Isso não parece um backup'); return; }
+    const btn = f.querySelector('button.ink'); btn.disabled = true; btn.textContent = 'Importando…';
+    if (LIVE){ for (const m of j.moments || []){ if (m.img && m.img.startsWith('data:')){ try { m.img = await storeImage(await (await fetch(m.img)).blob()); } catch { m.img = ''; } } } j.people = DB.people; }
+    DB = migrate(j); save(); closeSheet(); render(); toast('Backup importado');
+  }
+});
+addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
+
+/* =====================================================================
+   FOTOS
+   ===================================================================== */
+async function exifDate(file){
+  try {
+    const b = new DataView(await file.slice(0, 256 * 1024).arrayBuffer());
+    if (b.getUint16(0) !== 0xFFD8) return '';
+    let o = 2;
+    while (o < b.byteLength - 10){
+      const mk = b.getUint16(o), len = b.getUint16(o + 2);
+      if (mk === 0xFFE1 && b.getUint32(o + 4) === 0x45786966){
+        const t = o + 10, le = b.getUint16(t) === 0x4949;
+        const u16 = p => b.getUint16(t + p, le), u32 = p => b.getUint32(t + p, le);
+        const ifd = p => { const n = u16(p), r = {}; for (let i = 0; i < n; i++){ const e = p + 2 + i * 12; r[u16(e)] = {cnt:u32(e + 4), val:u32(e + 8)}; } return r; };
+        const str = en => { let x = ''; for (let i = 0; i < en.cnt - 1 && i < 30; i++) x += String.fromCharCode(b.getUint8(t + en.val + i)); return x; };
+        const i0 = ifd(u32(4)); let ds = '';
+        if (i0[0x8769]){ const ex = ifd(i0[0x8769].val); if (ex[0x9003]) ds = str(ex[0x9003]); }
+        if (!ds && i0[0x0132]) ds = str(i0[0x0132]);
+        const m = ds.match(/^(\d{4}):(\d{2}):(\d{2})/);
+        return m && m[1] > '1990' ? `${m[1]}-${m[2]}-${m[3]}` : '';
+      }
+      if ((mk & 0xFF00) !== 0xFF00) break;
+      o += 2 + len;
+    }
+  } catch {}
+  return '';
+}
+function shrink(blob, max, q){
+  return new Promise((res, rej) => { const img = new Image(), u = URL.createObjectURL(blob); img.onload = () => { const k = Math.min(1, max / Math.max(img.width, img.height)); const c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(u); c.toBlob(b => b ? res(b) : rej(), 'image/jpeg', q); }; img.onerror = () => { URL.revokeObjectURL(u); rej(); }; img.src = u; });
+}
+const blobToData = b => new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsDataURL(b); });
+async function urlToData(u){ return blobToData(await shrink(await (await fetch(u)).blob(), 1400, .8)); }
+async function storeImage(file){
+  if (!LIVE) return blobToData(await shrink(file, 1000, .72));
+  const blob = await shrink(file, 1600, .82), path = `${ME.couple}/${uid()}.jpg`;
+  const {error} = await sb.storage.from('casal-fotos').upload(path, blob, {contentType:'image/jpeg'});
+  if (error) throw error;
+  return 'sb:' + path;
+}
+const URLS = {};
+const imgSrc = m => !m.img ? '' : m.img.startsWith('sb:') ? (URLS[m.img.slice(3)] || '') : m.img;
+let urlBusy = false;
+async function ensureUrls(){
+  if (!LIVE || urlBusy) return;
+  const need = DB.moments.filter(m => m.img?.startsWith('sb:') && !URLS[m.img.slice(3)]).map(m => m.img.slice(3));
+  if (!need.length) return;
+  urlBusy = true;
+  const {data} = await sb.storage.from('casal-fotos').createSignedUrls(need, 60 * 60 * 24 * 7);
+  (data || []).forEach(x => { if (x.signedUrl) URLS[x.path] = x.signedUrl; });
+  urlBusy = false;
+  if (S.view === 'album' && !$('#modal .back')) render();
+}
+
+/* =====================================================================
+   NUVEM (Supabase): login, casal, sincronização
+   ===================================================================== */
+let sb = null, ME = null, COUPLE = null, pushT = null, pendingRender = false;
+function gate(html){
+  document.body.classList.add('gate');
+  $('#view').innerHTML = `<div style="max-width:440px;margin:10px auto 20px">${html}</div>`;
+}
+function authView(msg = '', mode = 'entrar'){
+  gate(`<div class="card"><div class="tape"></div>
+    <h2 class="t" style="margin-bottom:4px">${mode === 'entrar' ? 'Entrar no caderno' : 'Criar conta'}</h2>
+    <p class="muted" style="margin-bottom:16px">${mode === 'entrar' ? 'Cada um entra com o próprio e-mail.' : 'Uma conta para cada um de vocês.'}</p>
+    ${msg ? `<p style="background:#fff3c4;border-radius:10px;padding:10px 12px;margin-bottom:12px;font-weight:700;font-size:14px">${msg}</p>` : ''}
+    <form data-form="auth" data-mode="${mode}">
+      <div class="fld"><label for="aEmail">E-mail</label><input id="aEmail" name="email" type="email" autocomplete="email" required></div>
+      <div class="fld"><label for="aPass">Senha</label><input id="aPass" name="pass" type="password" autocomplete="${mode === 'entrar' ? 'current-password' : 'new-password'}" minlength="6" required></div>
+      <button class="btn ink" style="width:100%">${mode === 'entrar' ? 'Entrar' : 'Criar conta'}</button>
+    </form>
+    <button class="btn soft" style="width:100%;margin-top:10px" data-act="authMode" data-m="${mode === 'entrar' ? 'criar' : 'entrar'}">${mode === 'entrar' ? 'Ainda não tenho conta' : 'Já tenho conta'}</button>
+  </div>`);
+}
+A.authMode = el => authView('', el.dataset.m);
+async function doAuth(f){
+  const email = f.email.value.trim(), password = f.pass.value, btn = f.querySelector('button'); btn.disabled = true;
+  const r = f.dataset.mode === 'entrar' ? await sb.auth.signInWithPassword({email, password}) : await sb.auth.signUp({email, password, options:{emailRedirectTo: location.origin + location.pathname}});
+  btn.disabled = false;
+  if (r.error){ authView(r.error.message.includes('Invalid login') ? 'E-mail ou senha não conferem.' : r.error.message, f.dataset.mode); return; }
+  if (!r.data.session){ authView('Conta criada. Abra o e-mail de confirmação e depois entre aqui.', 'entrar'); return; }
+  mfaGate(r.data.session.user);
+}
+function coupleView(){
+  gate(`<div class="card"><div class="tape p"></div>
+    <h2 class="t" style="margin-bottom:4px">Quase lá</h2><p class="muted" style="margin-bottom:16px">Quem chega primeiro cria o caderno. A outra pessoa entra com o código.</p>
+    <form data-form="couple" data-mode="criar"><div class="fld"><label>Seu nome</label><input name="display" value="Davi" required></div><button class="btn ink" style="width:100%">Criar o nosso caderno</button></form>
+    <div style="text-align:center;margin:16px 0;color:var(--ink3);font-weight:800">ou</div>
+    <form data-form="couple" data-mode="entrar"><div class="f2"><div class="fld"><label>Seu nome</label><input name="display" value="Bárbara" required></div><div class="fld"><label>Código</label><input name="code" maxlength="6" style="text-transform:uppercase;letter-spacing:.1em" required></div></div><button class="btn line" style="width:100%">Entrar com o código</button></form>
+  </div>`);
+}
+async function doCouple(f){
+  const btn = f.querySelector('button'); btn.disabled = true;
+  const r = f.dataset.mode === 'criar' ? await sb.rpc('casal_create', {p_name:'Nós', p_display:f.display.value.trim()}) : await sb.rpc('casal_join', {p_code:f.code.value.trim(), p_display:f.display.value.trim()});
+  btn.disabled = false;
+  if (r.error){ toast(r.error.message); return; }
+  const {data:{user}} = await sb.auth.getUser(); afterLogin(user);
+}
+function fresh(){ const d = seed(); d.agenda = []; d.account.entries = []; d.goals = []; d.feed = []; d.roles.forEach(r => r.upd = ''); d.moments = d.moments.map(m => ({...m, id:uid(), img: m.img ? 'sb:' + ME.couple + '/seed-' + m.img.split('/').pop() : ''})); return d; }
+async function loadState(){
+  const {data, error} = await sb.from('casal_state').select('data').eq('couple_id', ME.couple).maybeSingle();
+  if (error) throw error;
+  if (data?.data?.agenda) DB = migrate(data.data);
+  else { DB = fresh(); await push(); }
+  const {data:mem} = await sb.from('casal_members').select('slot,display_name').eq('couple_id', ME.couple);
+  let ch = false; (mem || []).forEach(m => { if (m.slot && DB.people[m.slot].name !== m.display_name){ DB.people[m.slot].name = m.display_name; ch = true; } });
+  DB.dates.forEach(d => { if (d.kind === 'niver' && d.person){ const t = 'Aniversário ' + (d.person === 'a' ? 'do ' : 'da ') + DB.people[d.person].name; if (d.title !== t){ d.title = t; ch = true; } } });
+  if (ch) await push();
+}
+function pushSoon(){ clearTimeout(pushT); pushT = setTimeout(push, 450); }
+async function push(){
+  pushT = null;
+  const {error} = await sb.from('casal_state').upsert({couple_id:ME.couple, data:DB, updated_by:ME.uid, updated_at:new Date().toISOString()});
+  if (error) toast('Não consegui salvar na nuvem. Confira a internet.');
+}
+async function afterLogin(user){
+  try {
+    const {data:m} = await sb.from('casal_members').select('*').eq('user_id', user.id).maybeSingle();
+    if (!m) return coupleView();
+    ME = {uid:user.id, email:user.email, couple:m.couple_id};
+    S.me = m.slot || 'a';
+    const {data:c} = await sb.from('casal_couples').select('id,name,invite_code').eq('id', m.couple_id).single(); COUPLE = c;
+    await loadState();
+    document.body.classList.remove('gate');
+    sb.channel('estado-' + ME.couple).on('postgres_changes', {event:'*', schema:'public', table:'casal_state', filter:'couple_id=eq.' + ME.couple}, p => {
+      const n = p.new; if (!n || !n.data || n.updated_by === ME.uid || pushT) return;
+      DB = migrate(n.data);
+      if ($('#modal .back')) pendingRender = true; else render();
+      toast(nameOf(S.me === 'a' ? 'b' : 'a') + ' atualizou o caderno');
+    }).subscribe();
+    render();
+  } catch (e) { gate(`<div class="card"><h3 class="t">Não consegui abrir o caderno</h3><p class="muted">${esc(e.message || e)}</p><button class="btn ink" style="margin-top:12px" onclick="location.reload()">Tentar de novo</button></div>`); }
+}
+document.addEventListener('visibilitychange', async () => { if (document.hidden || !ME || pushT || $('#modal .back')) return; try { await loadState(); render(); } catch {} });
+async function boot(){
+  $('#demoBar').classList.add('hidden');
+  sb = window.supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_ANON_KEY);
+  gate('<div class="empty">Abrindo o caderno…</div>');
+  const {data:{session}} = await sb.auth.getSession();
+  if (!session) return authView();
+  mfaGate(session.user);
+}
+/* verificação em duas etapas (app autenticador) */
+async function mfaGate(user){
+  try {
+    const {data:aal} = await sb.auth.mfa.getAuthenticatorAssuranceLevel();
+    if (aal?.currentLevel === 'aal2') return afterLogin(user);
+    const {data:f} = await sb.auth.mfa.listFactors();
+    const ok = (f?.totp || []).find(x => x.status === 'verified');
+    if (ok) return mfaView(ok.id, null);
+    for (const x of (f?.all || []).filter(x => x.status !== 'verified')) await sb.auth.mfa.unenroll({factorId:x.id});
+    const {data, error} = await sb.auth.mfa.enroll({factorType:'totp', friendlyName:'Nós ' + Date.now()});
+    if (error) throw error;
+    mfaView(data.id, data.totp);
+  } catch (e) { authView(esc(e.message || 'Não consegui iniciar a verificação.')); }
+}
+function mfaView(factorId, totp, msg = ''){
+  gate(`<div class="card"><div class="tape y"></div>
+    <h2 class="t" style="margin-bottom:4px">${totp ? 'Ativar verificação em duas etapas' : 'Verificação em duas etapas'}</h2>
+    ${totp ? `<p class="muted" style="margin-bottom:12px">Só precisa fazer uma vez. Use um app autenticador (Senhas do iPhone, Google Authenticator ou Microsoft Authenticator).</p>
+      <ol style="padding-left:18px;margin-bottom:12px;font-size:15px;line-height:1.5"><li>No computador: leia o QR code com a câmera do celular. No celular: toque em "Abrir no autenticador" ou copie a chave.</li><li>Digite o código de 6 números que o app mostrar.</li></ol>
+      <div style="display:flex;justify-content:center;margin-bottom:10px"><img src="${totp.qr_code}" alt="QR code da verificação" style="width:190px;height:190px;background:#fff;border-radius:12px;padding:8px"></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:12px"><a class="btn soft sm" href="${esc(totp.uri)}">Abrir no autenticador</a><button class="btn soft sm" type="button" data-act="copySecret" data-s="${esc(totp.secret)}">Copiar a chave</button></div>`
+    : '<p class="muted" style="margin-bottom:12px">Abra o app autenticador e digite o código de 6 números do Nós.</p>'}
+    ${msg ? `<p style="background:#fde2dc;border-radius:10px;padding:10px 12px;margin-bottom:12px;font-weight:700;font-size:14px">${msg}</p>` : ''}
+    <form data-form="mfa" data-factor="${factorId}" data-enroll="${totp ? 1 : ''}">
+      <div class="fld"><label for="mCode">Código</label><input id="mCode" name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required style="font-size:24px;letter-spacing:.3em;text-align:center"></div>
+      <button class="btn ink" style="width:100%">Confirmar</button>
+    </form>
+    <button class="btn soft" style="width:100%;margin-top:10px" data-act="logout">Sair</button>
+  </div>`);
+  MFA_TOTP = totp;
+  setTimeout(() => $('#mCode')?.focus(), 50);
+}
+let MFA_TOTP = null;
+A.copySecret = async el => { try { await navigator.clipboard.writeText(el.dataset.s); toast('Chave copiada'); } catch { toast(el.dataset.s); } };
+async function doMfa(f){
+  const btn = f.querySelector('button'); btn.disabled = true;
+  const {error} = await sb.auth.mfa.challengeAndVerify({factorId:f.dataset.factor, code:f.code.value.trim()});
+  btn.disabled = false;
+  if (error){ mfaView(f.dataset.factor, f.dataset.enroll ? MFA_TOTP : null, 'Código não confere. Confira se o relógio do celular está certo e tente o código novo.'); return; }
+  const {data:{user}} = await sb.auth.getUser(); afterLogin(user);
+}
+LIVE ? boot() : render();
+}
+</script>
+</body>
+</html>
