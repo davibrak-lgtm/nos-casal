@@ -232,6 +232,8 @@ h3.t{font-family:Fraunces,serif;font-weight:650;font-size:21px;letter-spacing:-.
 .pol{width:172px;background:#fff;padding:8px 8px 12px;box-shadow:0 6px 14px rgba(60,35,10,.25);transform:rotate(var(--r));position:relative;text-align:left;transition:transform .22s var(--ease)}
 @media (hover:hover) and (pointer:fine){.pol:hover{transform:perspective(700px) rotateX(6deg) rotateY(-6deg) translateY(-6px)}}
 .pol img{width:156px;height:176px;object-fit:cover;background:var(--paper2)}
+.pol .play{position:absolute;left:50%;top:96px;width:46px;height:46px;margin-left:-23px;border-radius:50%;background:rgba(43,42,51,.78);color:#fff;display:grid;place-items:center;font-size:18px;padding-left:3px}
+@media (max-width:600px){.pol .play{top:84px}}
 .pol .c{display:block;margin-top:8px;font-family:Fraunces,serif;font-weight:650;font-size:15px;line-height:1.2}
 .pol .d{display:block;font-size:12px;color:var(--ink3);font-weight:700;margin-top:2px}
 .pol .tp{position:absolute;left:50%;top:-10px;width:66px;height:20px;margin-left:-33px;transform:rotate(-5deg)}
@@ -761,7 +763,7 @@ function vAlbum(){
   const undated = DB.moments.filter(m => !m.date);
   const R = [-3, 2, -1.5, 3, -2, 1.5, -2.5];
   const TP = ['#f2c14ed9','#9bd3c4d9','#f4a6b8d9','#b9cbf3e6'];
-  const pol = (m, i) => `<button class="pol" style="--r:${R[i % R.length]}deg" data-act="mom" data-id="${m.id}"><span class="tp" style="background:${TP[i % TP.length]}"></span><img src="${esc(imgSrc(m))}" alt="${esc(m.title)}" loading="lazy"><span class="c">${esc(m.title)}</span><span class="d">${m.date ? fmt(m.date) : 'sem data'}</span></button>`;
+  const pol = (m, i) => `<button class="pol" style="--r:${R[i % R.length]}deg" data-act="mom" data-id="${m.id}"><span class="tp" style="background:${TP[i % TP.length]}"></span><img src="${esc(imgSrc(m))}" alt="${esc(m.title)}" loading="lazy">${m.vid ? '<span class="play" aria-label="vídeo">▶</span>' : ''}<span class="c">${esc(m.title)}</span><span class="d">${m.date ? fmt(m.date) : 'sem data'}</span></button>`;
   let body;
   if (S.amode === 'mapa'){
     body = `<div class="amapw"><div class="amap" id="amap">${mapSVG()}<div id="stks"></div></div></div>
@@ -932,8 +934,8 @@ const SUG = [m => `${m.title}${m.place ? ', em ' + m.place : ''}. Um dia para gu
 function sMoment(id){
   const m = id ? DB.moments.find(x => x.id === id) : {title:'', caption:'', date:'', place:'', img:''};
   sheet(id ? m.title : 'Novo momento', `<form data-form="mom" data-id="${id||''}">
-    ${m.img ? `<img src="${esc(imgSrc(m))}" alt=""" style="width:100%;max-height:340px;object-fit:cover;border-radius:12px;margin-bottom:12px">` : ''}
-    ${!id ? `<div class="fld"><label>Fotos</label><input type="file" accept="image/*" name="file" multiple><span class="hint">Pode escolher várias de uma vez. Quando a foto guarda a data em que foi tirada, ela entra sozinha.${LIVE ? '' : ' Na prévia as fotos ficam só neste aparelho.'}</span></div>` : ''}
+    ${m.vid ? `<video src="${esc(vidSrc(m))}" poster="${esc(imgSrc(m))}" controls playsinline preload="metadata" style="width:100%;max-height:420px;border-radius:12px;margin-bottom:12px;background:#2b2a33"></video>` : m.img ? `<img src="${esc(imgSrc(m))}" alt=""" style="width:100%;max-height:340px;object-fit:cover;border-radius:12px;margin-bottom:12px">` : ''}
+    ${!id ? `<div class="fld"><label>Fotos e vídeos</label><input type="file" accept="image/*,video/*" name="file" multiple><span class="hint">Pode escolher várias de uma vez. Quando a foto guarda a data em que foi tirada, ela entra sozinha.${LIVE ? '' : ' Na prévia as fotos ficam só neste aparelho.'}</span></div>` : ''}
     <div class="fld"><label>Título</label><input name="title" required value="${esc(m.title)}"></div>
     <div class="f2"><div class="fld"><label>Data</label><input type="date" name="date" value="${m.date||''}"></div><div class="fld"><label>Lugar</label><input name="place" value="${esc(m.place||'')}"></div></div>
     <div class="fld"><label>Legenda</label><textarea name="caption">${esc(m.caption||'')}</textarea><span class="hint">Escreva do jeito de vocês, ou toque em sugerir.</span></div>
@@ -999,7 +1001,7 @@ const A = {
   depFund: el => { const w = el.dataset.w; DB.account.entries.push({id:uid(), d:tStr, t:'Depósito ' + (w === 'a' ? 'do ' : 'da ') + DB.people[w].name, v:+DB.fund.each, by:w, pay:'ab', kind:'dep'}); feed(DB.people[w].name + ' depositou no caixa'); save(); render(); toast('Depósito registrado'); },
   amode: el => { S.amode = el.dataset.m; render(); },
   mom: el => sMoment(el.dataset.id), momNew: () => sMoment(null),
-  momDel: el => { const m = DB.moments.find(x => x.id === el.dataset.id); if (LIVE && m?.img?.startsWith('sb:')) sb.storage.from('casal-fotos').remove([m.img.slice(3)]); DB.moments = DB.moments.filter(x => x.id !== el.dataset.id); save(); closeSheet(); render(); },
+  momDel: el => { const m = DB.moments.find(x => x.id === el.dataset.id); if (LIVE && m) { const del = [m.img, m.vid].filter(x => x?.startsWith('sb:')).map(x => x.slice(3)); if (del.length) sb.storage.from('casal-fotos').remove(del); } DB.moments = DB.moments.filter(x => x.id !== el.dataset.id); save(); closeSheet(); render(); },
   sug: el => { const f = el.closest('form'); const m = {title:f.title.value || 'Nosso momento', place:f.place.value, date:f.date.value}; f.caption.value = SUG[sugI++ % SUG.length](m); },
   clrCap: el => { el.closest('form').caption.value = ''; },
   copyBk: async () => {
@@ -1080,7 +1082,7 @@ document.addEventListener('submit', async ev => {
       const btn = f.querySelector('button.ink'); if (btn){ btn.disabled = true; btn.textContent = 'Enviando…'; }
       let n = 0;
       for (const file of files){
-        try { const dt = await exifDate(file); const img = await storeImage(file); DB.moments.push({id:uid(), img, ...row, date:row.date || dt}); n++; if (btn) btn.textContent = `Enviando ${n}/${files.length}…`; }
+        try { if (file.type.startsWith('video/')){ const v = await storeVideo(file); DB.moments.push({id:uid(), ...v, ...row}); } else { const dt = await exifDate(file); const img = await storeImage(file); DB.moments.push({id:uid(), img, ...row, date:row.date || dt}); } n++; if (btn) btn.textContent = `Enviando ${n}/${files.length}…`; }
         catch { toast('Não consegui enviar uma das fotos'); }
       }
     }
@@ -1146,10 +1148,29 @@ async function storeImage(file){
 }
 const URLS = {};
 const imgSrc = m => !m.img ? '' : m.img.startsWith('sb:') ? (URLS[m.img.slice(3)] || '') : m.img;
+const vidSrc = m => !m.vid ? '' : m.vid.startsWith('sb:') ? (URLS[m.vid.slice(3)] || '') : m.vid;
+function posterOf(file){
+  return new Promise(res => { const v = document.createElement('video'), u = URL.createObjectURL(file); let done = false; const end = b => { if (done) return; done = true; URL.revokeObjectURL(u); res(b); };
+    v.muted = true; v.playsInline = true; v.preload = 'auto'; v.src = u;
+    v.onloadeddata = () => { v.currentTime = Math.min(0.5, (v.duration || 1) / 2); };
+    v.onseeked = () => { try { const k = Math.min(1, 900 / Math.max(v.videoWidth, v.videoHeight)); const c = document.createElement('canvas'); c.width = v.videoWidth * k; c.height = v.videoHeight * k; c.getContext('2d').drawImage(v, 0, 0, c.width, c.height); c.toBlob(b => end(b), 'image/jpeg', .8); } catch { end(null); } };
+    v.onerror = () => end(null); setTimeout(() => end(null), 8000); });
+}
+async function storeVideo(file){
+  if (!LIVE){ toast('Na prévia não dá para guardar vídeo'); throw 0; }
+  if (file.size > 49 * 1024 * 1024){ toast('Vídeo grande demais (máx. 50 MB)'); throw 0; }
+  const id = uid(), ext = (file.name.split('.').pop() || 'mp4').toLowerCase(), path = `${ME.couple}/${id}.${ext}`;
+  const {error} = await sb.storage.from('casal-fotos').upload(path, file, {contentType:file.type || 'video/mp4'});
+  if (error) throw error;
+  const out = {vid:'sb:' + path, img:''};
+  const pb = await posterOf(file);
+  if (pb){ const pp = `${ME.couple}/${id}-capa.jpg`; const r = await sb.storage.from('casal-fotos').upload(pp, pb, {contentType:'image/jpeg'}); if (!r.error) out.img = 'sb:' + pp; }
+  return out;
+}
 let urlBusy = false;
 async function ensureUrls(){
   if (!LIVE || urlBusy) return;
-  const need = DB.moments.filter(m => m.img?.startsWith('sb:') && !URLS[m.img.slice(3)]).map(m => m.img.slice(3));
+  const need = [...new Set(DB.moments.flatMap(m => [m.img, m.vid]).filter(x => x?.startsWith('sb:') && !URLS[x.slice(3)]).map(x => x.slice(3)))];
   if (!need.length) return;
   urlBusy = true;
   const {data} = await sb.storage.from('casal-fotos').createSignedUrls(need, 60 * 60 * 24 * 7);
