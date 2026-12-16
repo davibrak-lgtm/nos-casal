@@ -1087,7 +1087,7 @@ document.addEventListener('submit', async ev => {
     save(); closeSheet(); render(); toast('Momento salvo');
   }
   if (k === 'auth') return doAuth(f);
-  if (k === 'mfa') return doMfa(f);
+  if (k === 'code') return doCode(f);
   if (k === 'couple') return doCouple(f);
   if (k === 'people'){
     DB.people.a.name = f.a.value.trim() || 'Davi'; DB.people.b.name = f.b.value.trim() || 'Bárbara'; DB.people.a.bday = f.ab.value; DB.people.b.bday = f.bb.value;
@@ -1169,7 +1169,7 @@ function gate(html){
 function authView(msg = '', mode = 'entrar'){
   gate(`<div class="card"><div class="tape"></div>
     <h2 class="t" style="margin-bottom:4px">${mode === 'entrar' ? 'Entrar no caderno' : 'Criar conta'}</h2>
-    <p class="muted" style="margin-bottom:16px">${mode === 'entrar' ? 'Cada um entra com o próprio e-mail.' : 'Uma conta para cada um de vocês.'}</p>
+    <p class="muted" style="margin-bottom:16px">${mode === 'entrar' ? 'Depois da senha, chega um código no seu e-mail para confirmar.' : 'Uma conta para cada um. Depois chega um código no e-mail para confirmar.'}</p>
     ${msg ? `<p style="background:#fff3c4;border-radius:10px;padding:10px 12px;margin-bottom:12px;font-weight:700;font-size:14px">${msg}</p>` : ''}
     <form data-form="auth" data-mode="${mode}">
       <div class="fld"><label for="aEmail">E-mail</label><input id="aEmail" name="email" type="email" autocomplete="email" required></div>
@@ -1185,9 +1185,40 @@ async function doAuth(f){
   const r = f.dataset.mode === 'entrar' ? await sb.auth.signInWithPassword({email, password}) : await sb.auth.signUp({email, password, options:{emailRedirectTo: location.origin + location.pathname}});
   btn.disabled = false;
   if (r.error){ authView(r.error.message.includes('Invalid login') ? 'E-mail ou senha não conferem.' : r.error.message, f.dataset.mode); return; }
-  if (!r.data.session){ authView('Conta criada. Abra o e-mail de confirmação e depois entre aqui.', 'entrar'); return; }
-  mfaGate(r.data.session.user);
+  await sb.auth.signOut({scope:'local'});
+  sendCode(email);
 }
+/* segunda etapa: código (ou link) enviado ao e-mail */
+const errPt = m => /rate limit|security purposes|after \d+ seconds/i.test(m) ? 'Muitos e-mails em pouco tempo. Espere um minuto e tente de novo.' : /not found|signups not allowed/i.test(m) ? 'Não achei esse e-mail. Crie a conta primeiro.' : m;
+async function sendCode(email){
+  gate('<div class="empty">Enviando o código para o seu e-mail…</div>');
+  const {error} = await sb.auth.signInWithOtp({email, options:{shouldCreateUser:false, emailRedirectTo: location.origin + location.pathname}});
+  if (error) return authView(esc(errPt(error.message)));
+  codeView(email);
+}
+function codeView(email, msg = ''){
+  gate(`<div class="card"><div class="tape y"></div>
+    <h2 class="t" style="margin-bottom:4px">Confirme pelo e-mail</h2>
+    <p class="muted" style="margin-bottom:12px">Mandamos uma mensagem para <b>${esc(email)}</b>. Abra o e-mail (assunto em inglês, da Supabase) e toque em <b>Log In</b>: o caderno abre já confirmado. Se o e-mail trouxer um código, pode digitar aqui. Se não chegar, olhe o spam.</p>
+    ${msg ? `<p style="background:#fde2dc;border-radius:10px;padding:10px 12px;margin-bottom:12px;font-weight:700;font-size:14px">${msg}</p>` : ''}
+    <form data-form="code" data-email="${esc(email)}">
+      <div class="fld"><label for="oCode">Código do e-mail (se tiver)</label><input id="oCode" name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6,10}" maxlength="10" required style="font-size:24px;letter-spacing:.25em;text-align:center"></div>
+      <button class="btn ink" style="width:100%">Entrar</button>
+    </form>
+    <div style="display:flex;gap:8px;margin-top:10px"><button class="btn soft" style="flex:1" data-act="resend" data-e="${esc(email)}">Reenviar e-mail</button><button class="btn soft" style="flex:1" data-act="backLogin">Voltar</button></div>
+  </div>`);
+  setTimeout(() => $('#oCode')?.focus(), 50);
+}
+A.resend = el => sendCode(el.dataset.e);
+A.backLogin = () => authView();
+async function doCode(f){
+  const btn = f.querySelector('button'); btn.disabled = true;
+  const {data, error} = await sb.auth.verifyOtp({email:f.dataset.email, token:f.code.value.trim(), type:'email'});
+  btn.disabled = false;
+  if (error) return codeView(f.dataset.email, 'Código não confere ou já venceu. Peça um novo.');
+  afterLogin(data.user);
+}
+const emailOk = session => { try { const p = JSON.parse(atob(session.access_token.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))); return (p.amr || []).some(a => a.method === 'otp' || a.method === 'magiclink'); } catch { return false; } };
 function coupleView(){
   gate(`<div class="card"><div class="tape p"></div>
     <h2 class="t" style="margin-bottom:4px">Quase lá</h2><p class="muted" style="margin-bottom:16px">Quem chega primeiro cria o caderno. A outra pessoa entra com o código.</p>
@@ -1245,48 +1276,8 @@ async function boot(){
   gate('<div class="empty">Abrindo o caderno…</div>');
   const {data:{session}} = await sb.auth.getSession();
   if (!session) return authView();
-  mfaGate(session.user);
-}
-/* verificação em duas etapas (app autenticador) */
-async function mfaGate(user){
-  try {
-    const {data:aal} = await sb.auth.mfa.getAuthenticatorAssuranceLevel();
-    if (aal?.currentLevel === 'aal2') return afterLogin(user);
-    const {data:f} = await sb.auth.mfa.listFactors();
-    const ok = (f?.totp || []).find(x => x.status === 'verified');
-    if (ok) return mfaView(ok.id, null);
-    for (const x of (f?.all || []).filter(x => x.status !== 'verified')) await sb.auth.mfa.unenroll({factorId:x.id});
-    const {data, error} = await sb.auth.mfa.enroll({factorType:'totp', friendlyName:'Nós ' + Date.now()});
-    if (error) throw error;
-    mfaView(data.id, data.totp);
-  } catch (e) { authView(esc(e.message || 'Não consegui iniciar a verificação.')); }
-}
-function mfaView(factorId, totp, msg = ''){
-  gate(`<div class="card"><div class="tape y"></div>
-    <h2 class="t" style="margin-bottom:4px">${totp ? 'Ativar verificação em duas etapas' : 'Verificação em duas etapas'}</h2>
-    ${totp ? `<p class="muted" style="margin-bottom:12px">Só precisa fazer uma vez. Use um app autenticador (Senhas do iPhone, Google Authenticator ou Microsoft Authenticator).</p>
-      <ol style="padding-left:18px;margin-bottom:12px;font-size:15px;line-height:1.5"><li>No computador: leia o QR code com a câmera do celular. No celular: toque em "Abrir no autenticador" ou copie a chave.</li><li>Digite o código de 6 números que o app mostrar.</li></ol>
-      <div style="display:flex;justify-content:center;margin-bottom:10px"><img src="${totp.qr_code}" alt="QR code da verificação" style="width:190px;height:190px;background:#fff;border-radius:12px;padding:8px"></div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:12px"><a class="btn soft sm" href="${esc(totp.uri)}">Abrir no autenticador</a><button class="btn soft sm" type="button" data-act="copySecret" data-s="${esc(totp.secret)}">Copiar a chave</button></div>`
-    : '<p class="muted" style="margin-bottom:12px">Abra o app autenticador e digite o código de 6 números do Nós.</p>'}
-    ${msg ? `<p style="background:#fde2dc;border-radius:10px;padding:10px 12px;margin-bottom:12px;font-weight:700;font-size:14px">${msg}</p>` : ''}
-    <form data-form="mfa" data-factor="${factorId}" data-enroll="${totp ? 1 : ''}">
-      <div class="fld"><label for="mCode">Código</label><input id="mCode" name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required style="font-size:24px;letter-spacing:.3em;text-align:center"></div>
-      <button class="btn ink" style="width:100%">Confirmar</button>
-    </form>
-    <button class="btn soft" style="width:100%;margin-top:10px" data-act="logout">Sair</button>
-  </div>`);
-  MFA_TOTP = totp;
-  setTimeout(() => $('#mCode')?.focus(), 50);
-}
-let MFA_TOTP = null;
-A.copySecret = async el => { try { await navigator.clipboard.writeText(el.dataset.s); toast('Chave copiada'); } catch { toast(el.dataset.s); } };
-async function doMfa(f){
-  const btn = f.querySelector('button'); btn.disabled = true;
-  const {error} = await sb.auth.mfa.challengeAndVerify({factorId:f.dataset.factor, code:f.code.value.trim()});
-  btn.disabled = false;
-  if (error){ mfaView(f.dataset.factor, f.dataset.enroll ? MFA_TOTP : null, 'Código não confere. Confira se o relógio do celular está certo e tente o código novo.'); return; }
-  const {data:{user}} = await sb.auth.getUser(); afterLogin(user);
+  if (!emailOk(session)){ await sb.auth.signOut({scope:'local'}); return authView(); }
+  afterLogin(session.user);
 }
 LIVE ? boot() : render();
 }

@@ -29,10 +29,15 @@ create table if not exists casal_state (
   updated_at timestamptz default now()
 );
 
+-- segunda etapa: a sessão precisa ter vindo do código/link enviado ao e-mail
+create or replace function casal_email_ok() returns boolean
+language sql stable set search_path = public as $$
+  select exists (select 1 from jsonb_array_elements(coalesce(auth.jwt()->'amr','[]'::jsonb)) e where e->>'method' in ('otp','magiclink'))
+$$;
+
 create or replace function casal_my_couple() returns uuid
 language sql stable security definer set search_path = public as $$
-  -- só devolve o casal depois da verificação em duas etapas (aal2)
-  select couple_id from casal_members where user_id = auth.uid() and coalesce(auth.jwt()->>'aal','aal1') = 'aal2'
+  select couple_id from casal_members where user_id = auth.uid() and casal_email_ok()
 $$;
 
 alter table casal_couples enable row level security;
@@ -61,7 +66,7 @@ language plpgsql security definer set search_path = public as $$
 declare c casal_couples;
 begin
   if auth.uid() is null then raise exception 'Faça login primeiro'; end if;
-  if coalesce(auth.jwt()->>'aal','aal1') <> 'aal2' then raise exception 'Confirme a verificação em duas etapas'; end if;
+  if not casal_email_ok() then raise exception 'Confirme o código enviado ao e-mail'; end if;
   if exists (select 1 from casal_members where user_id = auth.uid()) then raise exception 'Você já está num caderno'; end if;
   insert into casal_couples(name) values (coalesce(nullif(trim(p_name),''),'Nós')) returning * into c;
   insert into casal_members(user_id, couple_id, display_name, slot) values (auth.uid(), c.id, coalesce(nullif(trim(p_display),''),'Davi'), 'a');
@@ -73,7 +78,7 @@ language plpgsql security definer set search_path = public as $$
 declare c casal_couples;
 begin
   if auth.uid() is null then raise exception 'Faça login primeiro'; end if;
-  if coalesce(auth.jwt()->>'aal','aal1') <> 'aal2' then raise exception 'Confirme a verificação em duas etapas'; end if;
+  if not casal_email_ok() then raise exception 'Confirme o código enviado ao e-mail'; end if;
   if exists (select 1 from casal_members where user_id = auth.uid()) then raise exception 'Você já está num caderno'; end if;
   select * into c from casal_couples where invite_code = upper(trim(p_code));
   if c.id is null then raise exception 'Código não encontrado'; end if;
@@ -85,6 +90,8 @@ end $$;
 revoke all on function casal_create(text,text) from public, anon;
 revoke all on function casal_join(text,text) from public, anon;
 revoke all on function casal_my_couple() from public, anon;
+revoke all on function casal_email_ok() from public, anon;
+grant execute on function casal_email_ok() to authenticated;
 grant execute on function casal_create(text,text) to authenticated;
 grant execute on function casal_join(text,text) to authenticated;
 grant execute on function casal_my_couple() to authenticated;
