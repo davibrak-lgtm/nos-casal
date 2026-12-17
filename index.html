@@ -832,7 +832,7 @@ function vAjustes(){
   <div class="grid g2">
     ${LIVE && ME ? `<section class="card"><div class="tape l"></div><div class="ch"><span class="kick">Conta</span><button class="btn soft sm" data-act="logout">Sair</button></div>
       <p style="margin-bottom:8px">Entrou como <b>${esc(ME.email)}</b> (${esc(nameOf(S.me))}).</p>
-      ${COUPLE ? `<p class="muted" style="font-size:14px">Código do casal, para a outra pessoa entrar:</p><div class="big" style="letter-spacing:.12em;margin:6px 0">${esc(COUPLE.invite_code)}</div>` : ''}
+      <p class="muted" style="font-size:14px">Painel único do casal: Davi e Bárbara entram cada um com o seu e-mail e veem e editam tudo igual.</p>
     </section>` : ''}
     <form class="card" data-form="people"><div class="ch"><span class="kick">Vocês</span></div>
       <div class="f2"><div class="fld"><label>Nome 1</label><input name="a" value="${esc(DB.people.a.name)}"></div><div class="fld"><label>Aniversário</label><input type="date" name="ab" value="${esc(DB.people.a.bday)}"></div></div>
@@ -1182,7 +1182,7 @@ async function ensureUrls(){
 /* =====================================================================
    NUVEM (Supabase): login, casal, sincronização
    ===================================================================== */
-let sb = null, ME = null, COUPLE = null, pushT = null, pendingRender = false;
+let sb = null, ME = null, ME_UID = null, ENTER_ERR = '', COUPLE = null, pushT = null, pendingRender = false;
 function gate(html){
   document.body.classList.add('gate');
   $('#view').innerHTML = `<div style="max-width:440px;margin:10px auto 20px">${html}</div>`;
@@ -1240,21 +1240,20 @@ async function doCode(f){
   afterLogin(data.user);
 }
 const emailOk = session => { try { const p = JSON.parse(atob(session.access_token.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))); return (p.amr || []).some(a => a.method === 'otp' || a.method === 'magiclink'); } catch { return false; } };
-function coupleView(){
+function coupleView(msg){
   gate(`<div class="card"><div class="tape p"></div>
-    <h2 class="t" style="margin-bottom:4px">Quase lá</h2><p class="muted" style="margin-bottom:16px">Quem chega primeiro cria o caderno. A outra pessoa entra com o código.</p>
-    <form data-form="couple" data-mode="criar"><div class="fld"><label>Seu nome</label><input name="display" value="Davi" required></div><button class="btn ink" style="width:100%">Criar o nosso caderno</button></form>
-    <div style="text-align:center;margin:16px 0;color:var(--ink3);font-weight:800">ou</div>
-    <form data-form="couple" data-mode="entrar"><div class="f2"><div class="fld"><label>Seu nome</label><input name="display" value="Bárbara" required></div><div class="fld"><label>Código</label><input name="code" maxlength="6" style="text-transform:uppercase;letter-spacing:.1em" required></div></div><button class="btn line" style="width:100%">Entrar com o código</button></form>
+    <h2 class="t" style="margin-bottom:4px">Quase lá</h2><p class="muted" style="margin-bottom:16px">${esc(msg || 'Este e-mail não está liberado para o caderno do casal.')}</p>
+    <button class="btn ink" style="width:100%" onclick="location.reload()">Tentar de novo</button>
   </div>`);
 }
-async function doCouple(f){
-  const btn = f.querySelector('button'); btn.disabled = true;
-  const r = f.dataset.mode === 'criar' ? await sb.rpc('casal_create', {p_name:'Nós', p_display:f.display.value.trim()}) : await sb.rpc('casal_join', {p_code:f.code.value.trim(), p_display:f.display.value.trim()});
-  btn.disabled = false;
-  if (r.error){ toast(r.error.message); return; }
-  const {data:{user}} = await sb.auth.getUser(); afterLogin(user);
+/* painel único: os dois e-mails liberados entram direto no mesmo caderno, com os mesmos poderes */
+async function enterCouple(){
+  const r = await sb.rpc('casal_enter');
+  if (r.error){ ENTER_ERR = r.error.message; return null; }
+  const {data:m} = await sb.from('casal_members').select('*').eq('user_id', ME_UID).maybeSingle();
+  return m;
 }
+async function doCouple(f){ location.reload(); }
 function fresh(){ const d = seed(); d.agenda = []; d.account.entries = []; d.goals = []; d.feed = []; d.roles.forEach(r => r.upd = ''); d.moments = d.moments.map(m => ({...m, id:uid(), img: m.img ? 'sb:' + ME.couple + '/seed-' + m.img.split('/').pop() : ''})); return d; }
 async function loadState(){
   const {data, error} = await sb.from('casal_state').select('data').eq('couple_id', ME.couple).maybeSingle();
@@ -1274,8 +1273,9 @@ async function push(){
 }
 async function afterLogin(user){
   try {
-    const {data:m} = await sb.from('casal_members').select('*').eq('user_id', user.id).maybeSingle();
-    if (!m) return coupleView();
+    ME_UID = user.id;
+    const m = await enterCouple();
+    if (!m) return coupleView(ENTER_ERR);
     ME = {uid:user.id, email:user.email, couple:m.couple_id};
     S.me = m.slot || 'a';
     const {data:c} = await sb.from('casal_couples').select('id,name,invite_code').eq('id', m.couple_id).single(); COUPLE = c;
