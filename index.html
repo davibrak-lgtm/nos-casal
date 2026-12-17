@@ -66,7 +66,7 @@ img{display:block;max-width:100%}
 }
 </style>
 <header class="top">
-  <div class="logo"><h1>nós</h1><span id="daysTop">desde 22 nov 2024</span></div>
+  <div class="logo"><h1>nós</h1><span id="daysTop"></span></div>
   <nav class="tabs" id="tabs" aria-label="Áreas"></nav>
   <div class="who">
     <button class="bell" id="bellBtn" aria-label="Avisos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><b id="bellN" class="hidden">0</b></button>
@@ -316,7 +316,11 @@ const DS = ['dom','seg','ter','qua','qui','sex','sáb'];
 const fmt = s => { const d = parse(s); return `${d.getDate()} ${MES[d.getMonth()]} ${d.getFullYear()}`; };
 const fmtS = s => { const d = parse(s); return `${DS[d.getDay()]}, ${d.getDate()} ${MES[d.getMonth()]}`; };
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const START = new Date(2024, 10, 22);
+const DEF_SINCE = '2024-07-01';
+const sinceStr = () => (DB && DB.since) || DEF_SINCE;
+const START = () => parse(sinceStr());
+const yrsAt = d => d.getFullYear() - START().getFullYear();
+const setSince = v => { if (!v) return; DB.since = v; const nm = DB.dates.find(x => x.kind === 'namoro'); if (nm) nm.date = v; else DB.dates.unshift({id:uid(), title:'Aniversário de namoro', date:v, yearly:true, kind:'namoro'}); };
 const lsGet = (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } };
 const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } };
 
@@ -384,8 +388,9 @@ function seed(){
       {id:uid(), title:'Viagem dos 3 anos', desc:'Comemorar 22/11/2027 fora de Brasília', owner:'ab', target:3000, saved:640, due:'2027-11-01'},
       {id:uid(), title:'Fundo do Gol', desc:'Revisão, pneus e imprevistos', owner:'ab', target:1500, saved:400, due:'2027-03-01'},
     ],
+    since:DEF_SINCE,
     dates:[
-      {id:uid(), title:'Aniversário de namoro', date:'2024-11-22', yearly:true, kind:'namoro'},
+      {id:uid(), title:'Aniversário de namoro', date:DEF_SINCE, yearly:true, kind:'namoro'},
       {id:uid(), title:'Aniversário do Davi', date:'', yearly:true, kind:'niver', person:'a'},
       {id:uid(), title:'Aniversário da Bárbara', date:'', yearly:true, kind:'niver', person:'b'},
       {id:uid(), title:'Natal', date:'2024-12-25', yearly:true, kind:'outro'},
@@ -410,7 +415,8 @@ function seed(){
 }
 function migrate(d){
   if (d.people && d.people.a.name === 'Cruz'){ d.people.a.name = 'Davi'; (d.dates || []).forEach(x => { if (x.title === 'Aniversário do Cruz') x.title = 'Aniversário do Davi'; }); (d.account?.entries || []).forEach(e => { if (e.t === 'Depósito do Cruz') e.t = 'Depósito do Davi'; }); }
-  d.moments = d.moments || []; d.feed = d.feed || [];
+  d.moments = d.moments || []; d.feed = d.feed || []; d.dates = d.dates || [];
+  if (!d.since){ d.since = DEF_SINCE; const nm = d.dates.find(x => x.kind === 'namoro'); if (nm) nm.date = d.since; else d.dates.unshift({id:uid(), title:'Aniversário de namoro', date:d.since, yearly:true, kind:'namoro'}); }
   if (!d.fund) d.fund = {day:5, each: d.budget ? Math.round(d.budget / 2) : 250};
   const c = d.car || {};
   if (c.gas == null) d.car = {model:c.model || 'Gol 2021', fuelType:'gasolina', gas:c.fuel || 6.2, eth:4.3, gasCity:c.kmlCity || 13, gasRoad:c.kmlRoad || 15, ethCity:9, ethRoad:10.5, kmMonth:c.kmMonth || 0};
@@ -490,7 +496,7 @@ function chrome(){
   $('#meSel').innerHTML = LIVE ? `<button class="on" data-act="nav" data-v="ajustes">${esc(nameOf(S.me))}</button>` : ['a','b'].map(w => `<button class="${S.me===w?'on':''}" data-act="me" data-w="${w}">${esc(DB.people[w].name)}</button>`).join('');
   const soon = DB.agenda.filter(e => !e.done && e.date >= tStr && diffDays(TODAY, parse(e.date)) <= 2).length;
   $('#bellN').textContent = soon; $('#bellN').classList.toggle('hidden', !soon);
-  $('#daysTop').textContent = `${diffDays(START, TODAY)} dias · desde 22 nov 2024`;
+  $('#daysTop').textContent = `${diffDays(START(), TODAY)} dias · desde ${fmt(sinceStr())}`;
 }
 function render(){
   chrome();
@@ -554,7 +560,7 @@ function ringSVG(frac, color, lbl){
 }
 function vPainel(){
   const mo = month(), p = pace();
-  const days = diffDays(START, TODAY);
+  const days = diffDays(START(), TODAY);
   const up = DB.agenda.filter(e => !e.done && e.date >= tStr).sort((a,b) => (a.date + a.time).localeCompare(b.date + b.time));
   const next = up.find(e => e.cat !== 'estudo' && e.cat !== 'treino') || up[0];
   const nd = next ? diffDays(TODAY, parse(next.date)) : null;
@@ -586,7 +592,7 @@ function vPainel(){
     </svg>
     <div class="hello">
       <div><p>${esc(DB.people.a.name)} & ${esc(DB.people.b.name)}</p><h2><span data-count="${days}">0</span> dias juntos</h2></div>
-      <div class="cnt">${next ? `<div><b>${nd === 0 ? 'hoje' : nd}</b><span>${nd === 0 ? esc(next.title) : (nd === 1 ? 'dia p/ ' : 'dias p/ ') + esc(next.title.split(' ').slice(0,3).join(' '))}</span></div>` : ''}${ann ? `<div><b>${diffDays(TODAY, ann.nx)}</b><span>dias p/ ${ann.nx.getFullYear() - 2024} anos</span></div>` : ''}</div>
+      <div class="cnt">${next ? `<div><b>${nd === 0 ? 'hoje' : nd}</b><span>${nd === 0 ? esc(next.title) : (nd === 1 ? 'dia p/ ' : 'dias p/ ') + esc(next.title.split(' ').slice(0,3).join(' '))}</span></div>` : ''}${ann ? `<div><b>${diffDays(TODAY, ann.nx)}</b><span>dias p/ ${yrsAt(ann.nx)} ${yrsAt(ann.nx) === 1 ? 'ano' : 'anos'}</span></div>` : ''}</div>
     </div>
   </div>
 
@@ -755,7 +761,7 @@ function vMetas(){
       </div>
     </section>
     <section class="card"><div class="tape p"></div><div class="ch"><span class="kick">Contagens regressivas</span></div>
-      ${withD.map(d => { const n = diffDays(TODAY, d.nx); return `<button class="dd" style="width:100%;text-align:left" data-act="dateEdit" data-id="${d.id}"><div class="n" style="--c:${CC[d.kind]||'#f1ead9'}"><b>${n}</b><span>${n===1?'dia':'dias'}</span></div><div><b>${esc(d.title)}</b><div class="muted" style="font-size:14px">${d.nx.getDate()} de ${MESL[d.nx.getMonth()]} de ${d.nx.getFullYear()}${d.kind==='namoro' ? ' · ' + (d.nx.getFullYear() - 2024) + ' anos' : ''}</div></div></button>`; }).join('')}
+      ${withD.map(d => { const n = diffDays(TODAY, d.nx); return `<button class="dd" style="width:100%;text-align:left" data-act="dateEdit" data-id="${d.id}"><div class="n" style="--c:${CC[d.kind]||'#f1ead9'}"><b>${n}</b><span>${n===1?'dia':'dias'}</span></div><div><b>${esc(d.title)}</b><div class="muted" style="font-size:14px">${d.nx.getDate()} de ${MESL[d.nx.getMonth()]} de ${d.nx.getFullYear()}${d.kind==='namoro' ? ' · ' + yrsAt(d.nx) + (yrsAt(d.nx) === 1 ? ' ano' : ' anos') : ''}</div></div></button>`; }).join('')}
       ${noD.map(d => `<button class="dd" style="width:100%;text-align:left" data-act="dateEdit" data-id="${d.id}"><div class="n"><b>?</b><span>sem data</span></div><div><b>${esc(d.title)}</b><div style="font-size:14px;color:var(--marker);font-weight:700">Toque para colocar a data</div></div></button>`).join('')}
     </section>
   </div>`;
@@ -843,6 +849,9 @@ function vAjustes(){
       <p class="muted" style="font-size:14px;margin-top:8px">Este aparelho está lembrado: o código de 4 números só volta a ser pedido em aparelho novo. Sair aqui não desconecta os outros aparelhos.</p>
       <button class="btn soft sm" style="margin-top:8px" data-act="forgetDevice">Esquecer este aparelho</button>
     </section>` : ''}
+    <form class="card" data-form="since"><div class="tape p"></div><div class="ch"><span class="kick">Início do namoro</span></div>
+      <div class="fld"><label>Começamos a namorar em</label><input type="date" name="since" required max="${tStr}" value="${esc(sinceStr())}"><span class="hint">Muda a contagem de dias juntos, o aniversário de namoro e os anos completados. Pode alterar quando precisar.</span></div>
+      <button class="btn ink">Salvar</button></form>
     <form class="card" data-form="people"><div class="ch"><span class="kick">Vocês</span></div>
       <div class="f2"><div class="fld"><label>Nome 1</label><input name="a" value="${esc(DB.people.a.name)}"></div><div class="fld"><label>Aniversário</label><input type="date" name="ab" value="${esc(DB.people.a.bday)}"></div></div>
       <div class="f2"><div class="fld"><label>Nome 2</label><input name="b" value="${esc(DB.people.b.name)}"></div><div class="fld"><label>Aniversário</label><input type="date" name="bb" value="${esc(DB.people.b.bday)}"></div></div>
@@ -1055,6 +1064,7 @@ async function fileToData(file){
 document.addEventListener('submit', async ev => {
   const f = ev.target, k = f.dataset.form; if (!k) return; ev.preventDefault();
   const id = f.dataset.id || null;
+  if (k === 'since'){ setSince(f.since.value); save(); render(); toast('Data do namoro atualizada'); return; }
   if (k === 'event'){
     const row = {title:f.title.value.trim(), date:f.date.value, time:f.time.value, cat:f.cat.value, cost:num(f.cost.value), place:f.place.value.trim(), who:f.who.value, pay:f.pay.value, done:f.done ? f.done.checked : false};
     if (id) Object.assign(DB.agenda.find(e => e.id === id), row); else { DB.agenda.push({id:uid(), by:S.me, ...row}); feed(nameOf(S.me) + ' programou ' + row.title); }
@@ -1080,6 +1090,7 @@ document.addEventListener('submit', async ev => {
   if (k === 'date'){
     const row = {title:f.title.value.trim(), date:f.date.value, kind:f.kind.value, yearly:f.yearly.checked};
     if (id) Object.assign(DB.dates.find(d => d.id === id), row); else DB.dates.push({id:uid(), ...row});
+    if (row.kind === 'namoro' && row.date && DB.dates.filter(d => d.kind === 'namoro')[0]?.date === row.date) DB.since = row.date;
     save(); closeSheet(); render();
   }
   if (k === 'entry'){ const out = f.k.value === 'out', pay = out ? f.pay.value : 'ab'; DB.account.entries.push({id:uid(), d:f.d.value || tStr, t:f.t.value.trim(), v:num(f.v.value) * (out ? -1 : 1), by:pay !== 'ab' ? pay : S.me, pay, kind:out ? 'gasto' : 'entrada'}); save(); closeSheet(); render(); toast(pay === 'ab' ? 'Lançado no caixa' : 'Registrado, fora do caixa'); }
