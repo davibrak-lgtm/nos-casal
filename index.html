@@ -833,6 +833,8 @@ function vAjustes(){
     ${LIVE && ME ? `<section class="card"><div class="tape l"></div><div class="ch"><span class="kick">Conta</span><button class="btn soft sm" data-act="logout">Sair</button></div>
       <p style="margin-bottom:8px">Entrou como <b>${esc(ME.email)}</b> (${esc(nameOf(S.me))}).</p>
       <p class="muted" style="font-size:14px">Painel único do casal: Davi e Bárbara entram cada um com o seu e-mail e veem e editam tudo igual.</p>
+      <p class="muted" style="font-size:14px;margin-top:8px">Este aparelho está lembrado: o código do e-mail só volta a ser pedido em aparelho novo. Sair aqui não desconecta os outros aparelhos.</p>
+      <button class="btn soft sm" style="margin-top:8px" data-act="forgetDevice">Esquecer este aparelho</button>
     </section>` : ''}
     <form class="card" data-form="people"><div class="ch"><span class="kick">Vocês</span></div>
       <div class="f2"><div class="fld"><label>Nome 1</label><input name="a" value="${esc(DB.people.a.name)}"></div><div class="fld"><label>Aniversário</label><input type="date" name="ab" value="${esc(DB.people.a.bday)}"></div></div>
@@ -1016,7 +1018,8 @@ const A = {
     toast('Backup baixado');
   },
   pasteBk: () => sheet('Importar backup', `<form data-form="bk"><div class="fld"><label>Arquivo do backup</label><input type="file" name="file" accept=".json,application/json"></div><div class="fld"><label>Ou cole o texto</label><textarea name="j" style="min-height:120px"></textarea></div>${LIVE ? '<p class="muted" style="font-size:14px;margin-bottom:10px">Isto troca os dados do caderno de vocês pelos do backup, para os dois.</p>' : ''}<div class="acts2"><button class="btn ink">Importar</button></div></form>`),
-  logout: async () => { await sb.auth.signOut(); location.reload(); },
+  logout: async () => { await sb.auth.signOut({scope:'local'}); location.reload(); },
+  forgetDevice: async () => { if (!confirm('Esquecer este aparelho? Na próxima entrada aqui, o código do e-mail será pedido de novo.')) return; const t = devGet(ME.uid); if (t) await sb.rpc('casal_device_forget', {p_token:t}); try { localStorage.removeItem(devKey(ME.uid)); } catch {} await sb.auth.signOut({scope:'local'}); location.reload(); },
   reset: () => sheet('Recomeçar com exemplos?', `<p style="margin:-6px 0 16px">Tudo o que foi cadastrado neste navegador volta para os dados de exemplo.</p><div class="acts2"><button class="btn soft" data-act="close">Cancelar</button><button class="btn red" data-act="resetGo">Recomeçar</button></div>`),
   resetGo: () => { DB = seed(); save(); closeSheet(); render(); toast('Pronto'); },
 };
@@ -1190,7 +1193,7 @@ function gate(html){
 function authView(msg = '', mode = 'entrar'){
   gate(`<div class="card"><div class="tape"></div>
     <h2 class="t" style="margin-bottom:4px">${mode === 'entrar' ? 'Entrar no caderno' : 'Criar conta'}</h2>
-    <p class="muted" style="margin-bottom:16px">${mode === 'entrar' ? 'Depois da senha, chega um código no seu e-mail para confirmar.' : 'Uma conta para cada um. Depois chega um código no e-mail para confirmar.'}</p>
+    <p class="muted" style="margin-bottom:16px">${mode === 'entrar' ? 'No primeiro acesso de cada aparelho, chega um código no seu e-mail para confirmar. Depois, este aparelho fica lembrado.' : 'Uma conta para cada um. Depois chega um código no e-mail para confirmar.'}</p>
     ${msg ? `<p style="background:#fff3c4;border-radius:10px;padding:10px 12px;margin-bottom:12px;font-weight:700;font-size:14px">${msg}</p>` : ''}
     <form data-form="auth" data-mode="${mode}">
       <div class="fld"><label for="aEmail">E-mail</label><input id="aEmail" name="email" type="email" autocomplete="email" required></div>
@@ -1206,8 +1209,26 @@ async function doAuth(f){
   const r = f.dataset.mode === 'entrar' ? await sb.auth.signInWithPassword({email, password}) : await sb.auth.signUp({email, password, options:{emailRedirectTo: location.origin + location.pathname}});
   btn.disabled = false;
   if (r.error){ authView(r.error.message.includes('Invalid login') ? 'E-mail ou senha não conferem.' : r.error.message, f.dataset.mode); return; }
+  /* aparelho já confirmado antes: entra só com a senha */
+  if (r.data?.user && r.data?.session && await trustDevice(r.data.user.id)) return afterLogin(r.data.user);
   await sb.auth.signOut({scope:'local'});
   sendCode(email);
+}
+/* aparelhos confiáveis: o e-mail é pedido só no primeiro acesso de cada aparelho */
+const devKey = uid => 'nos-aparelho-' + uid;
+const devGet = uid => { try { return localStorage.getItem(devKey(uid)) || ''; } catch { return ''; } };
+const devLabel = () => { const u = navigator.userAgent; const so = /iPhone|iPad/.test(u) ? 'iPhone/iPad' : /Android/.test(u) ? 'Android' : /Windows/.test(u) ? 'Windows' : /Mac/.test(u) ? 'Mac' : 'Outro'; const nav = /Edg\//.test(u) ? 'Edge' : /CriOS|Chrome\//.test(u) ? 'Chrome' : /Firefox|FxiOS/.test(u) ? 'Firefox' : /Safari/.test(u) ? 'Safari' : 'navegador'; return so + ' · ' + nav + (matchMedia('(display-mode: standalone)').matches ? ' (app)' : ''); };
+async function rememberDevice(uid){
+  try {
+    let t = devGet(uid);
+    if (!t){ const b = new Uint8Array(32); crypto.getRandomValues(b); t = Array.from(b, x => x.toString(16).padStart(2,'0')).join(''); }
+    const {error} = await sb.rpc('casal_device_register', {p_token:t, p_label:devLabel()});
+    if (!error) localStorage.setItem(devKey(uid), t);
+  } catch {}
+}
+async function trustDevice(uid){
+  const t = devGet(uid); if (!t) return false;
+  try { const {data, error} = await sb.rpc('casal_device_trust', {p_token:t}); return !error && data === true; } catch { return false; }
 }
 /* segunda etapa: código (ou link) enviado ao e-mail */
 const errPt = m => /rate limit|security purposes|after \d+ seconds/i.test(m) ? 'Muitos e-mails em pouco tempo. Espere um minuto e tente de novo.' : /not found|signups not allowed/i.test(m) ? 'Não achei esse e-mail. Crie a conta primeiro.' : m;
@@ -1220,7 +1241,7 @@ async function sendCode(email){
 function codeView(email, msg = ''){
   gate(`<div class="card"><div class="tape y"></div>
     <h2 class="t" style="margin-bottom:4px">Confirme pelo e-mail</h2>
-    <p class="muted" style="margin-bottom:12px">Mandamos uma mensagem para <b>${esc(email)}</b>. Abra o e-mail (assunto em inglês, da Supabase) e toque em <b>Log In</b>: o caderno abre já confirmado. Se o e-mail trouxer um código, pode digitar aqui. Se não chegar, olhe o spam.</p>
+    <p class="muted" style="margin-bottom:12px">Mandamos uma mensagem para <b>${esc(email)}</b>. Só é preciso uma vez por aparelho. Se o e-mail trouxer um código, digite aqui (é o jeito mais seguro de lembrar <b>este</b> aparelho). Se tocar em <b>Log In</b>, abra o link neste mesmo navegador. Se não chegar, olhe o spam.</p>
     ${msg ? `<p style="background:#fde2dc;border-radius:10px;padding:10px 12px;margin-bottom:12px;font-weight:700;font-size:14px">${msg}</p>` : ''}
     <form data-form="code" data-email="${esc(email)}">
       <div class="fld"><label for="oCode">Código do e-mail (se tiver)</label><input id="oCode" name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6,10}" maxlength="10" required style="font-size:24px;letter-spacing:.25em;text-align:center"></div>
@@ -1274,6 +1295,8 @@ async function push(){
 async function afterLogin(user){
   try {
     ME_UID = user.id;
+    const {data:{session:ss}} = await sb.auth.getSession();
+    if (ss && emailOk(ss)) await rememberDevice(user.id);
     const m = await enterCouple();
     if (!m) return coupleView(ENTER_ERR);
     ME = {uid:user.id, email:user.email, couple:m.couple_id};
@@ -1297,7 +1320,7 @@ async function boot(){
   gate('<div class="empty">Abrindo o caderno…</div>');
   const {data:{session}} = await sb.auth.getSession();
   if (!session) return authView();
-  if (!emailOk(session)){ await sb.auth.signOut({scope:'local'}); return authView(); }
+  if (!emailOk(session) && !(await trustDevice(session.user.id))){ await sb.auth.signOut({scope:'local'}); return authView(); }
   afterLogin(session.user);
 }
 LIVE ? boot() : render();
